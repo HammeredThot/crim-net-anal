@@ -10,3 +10,13 @@ __pycache__/
 
 # Editor settings
 .vscode/
+
+# Python practice files
+learning/*
+!learning/mini_project/
+
+# Generated analysis report
+learning/mini_project/data/analysis_summary.json
+
+# Python cache
+__pycache__/
