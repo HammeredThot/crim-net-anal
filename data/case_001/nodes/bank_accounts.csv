@@ -1,0 +1,16 @@
+id,account_number,bank_name,account_type
+ACC001,SYN-ACC-001,Demo Bank,Current
+ACC002,SYN-ACC-002,Demo Bank,Current
+ACC003,SYN-ACC-003,Demo Bank,Current
+ACC004,SYN-ACC-004,Demo Bank,Current
+ACC005,SYN-ACC-005,Demo Bank,Current
+ACC006,SYN-ACC-006,Demo Bank,Savings
+ACC007,SYN-ACC-007,Demo Bank,Savings
+ACC008,SYN-ACC-008,Demo Bank,Savings
+ACC009,SYN-ACC-009,Demo Bank,Savings
+ACC010,SYN-ACC-010,Demo Bank,Savings
+ACC011,SYN-ACC-011,Demo Bank,Savings
+ACC012,SYN-ACC-012,Demo Bank,Savings
+ACC013,SYN-ACC-013,Demo Bank,Savings
+ACC014,SYN-ACC-014,Demo Bank,Current
+ACC015,SYN-ACC-015,Demo Bank,Savings

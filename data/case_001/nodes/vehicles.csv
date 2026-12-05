@@ -1,0 +1,13 @@
+id,registration_number,vehicle_type,model,color
+V001,SYN-VEH-001,Truck,Tata 1613,White
+V002,SYN-VEH-002,Truck,Ashok Leyland 1920,Blue
+V003,SYN-VEH-003,Truck,Tata 1512,White
+V004,SYN-VEH-004,Van,Force Traveller,Silver
+V005,SYN-VEH-005,Van,Maruti Eeco,White
+V006,SYN-VEH-006,Car,Honda City,Black
+V007,SYN-VEH-007,Car,Hyundai Verna,Silver
+V008,SYN-VEH-008,SUV,Toyota Fortuner,Black
+V009,SYN-VEH-009,Car,Maruti Swift,Red
+V010,SYN-VEH-010,Motorcycle,Honda Shine,Black
+V011,SYN-VEH-011,Motorcycle,Bajaj Pulsar,Blue
+V012,SYN-VEH-012,Truck,Eicher Pro 2049,White

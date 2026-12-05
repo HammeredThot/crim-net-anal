@@ -1,0 +1,16 @@
+id,source_id,target_id,association_type,recorded_at,description
+AS001,ORG001,ORG002,Business Partnership,2026-01-01T10:00:00+05:30,Commercial trading agreement
+AS002,ORG001,ORG003,Service Agreement,2026-01-01T11:00:00+05:30,Transportation services agreement
+AS003,ORG001,ORG004,Supplier Agreement,2026-01-02T10:00:00+05:30,Industrial equipment supply agreement
+AS004,ORG001,ORG006,Consulting Agreement,2026-01-03T11:30:00+05:30,Financial consulting arrangement
+AS005,P002,P012,Professional Contact,2026-01-05T19:00:00+05:30,Documented business contact
+AS006,P012,P023,Professional Contact,2026-01-08T18:00:00+05:30,Documented consulting contact
+AS007,P008,P009,Colleagues,2026-01-09T09:00:00+05:30,Shared transportation assignments
+AS008,ORG003,P016,Contractor,2026-01-10T10:00:00+05:30,Independent transport contractor
+AS009,ORG001,P013,Contractor,2026-01-12T11:00:00+05:30,Warehouse maintenance contractor
+AS010,ORG001,P022,External Auditor,2026-01-15T12:00:00+05:30,Financial records review
+AS011,P002,P023,Professional Contact,2026-01-16T19:00:00+05:30,Documented consulting contact
+AS012,P006,P017,Former Colleagues,2026-01-18T10:00:00+05:30,Previous workplace connection
+AS013,ORG001,P019,Technical Consultant,2026-01-21T11:00:00+05:30,Software maintenance support
+AS014,ORG001,P024,Contractor,2026-01-24T10:00:00+05:30,Independent delivery services
+AS015,P014,P016,Professional Contact,2026-01-28T12:00:00+05:30,Documented transportation contact
