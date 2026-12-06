@@ -1,108 +1,305 @@
-# Criminal Network Analysis System
+# AI-Powered Criminal Network Analysis System
 
-An AI-powered system for analysing criminal networks
-using graph analysis and data visualization.
+A B.Tech Computer Science and Engineering final-year project designed to explore and analyse synthetic investigation datasets using graph databases, network analysis, interactive visualisation, and planned AI-assisted analytical features.
 
-## Project Components
+## Project Objective
 
-- Backend: Python and FastAPI
-- Frontend: React
-- Database: Neo4j
-- Graph Analysis: NetworkX
+The system converts structured investigation-related data into a graph of interconnected entities and relationships, enabling users to explore connections, identify patterns, and perform network analysis.
 
-## Project Status
+The system is intended for decision support, not automated criminal identification or determination of guilt.
 
-Currently in the environment setup phase.
+## Current Development Status
 
-## Phase 3 — Synthetic Dataset and Data Processing
+Phase 4 — Graph Database and Graph Construction completed and tested.
 
-### Completed Components
+## Implemented Features
 
-- Synthetic investigation scenario: Operation Orion.
-- Six entity types and eight relationship types.
-- Fourteen structured CSV files.
-- Reusable CSV reading and dataset loading modules.
-- Schema-based dataset validation.
-- Duplicate and conflicting identifier detection.
-- Relationship reference and endpoint validation.
-- Numeric, temporal and currency validation.
-- Data normalization and type conversion.
-- Case ID assignment.
-- Automated processing reports.
-- Comprehensive automated testing.
+- Structured synthetic investigation datasets
+- CSV data ingestion
+- Dataset schema validation
+- Missing value and duplicate detection
+- Entity reference validation
+- Data normalization and type conversion
+- Data processing reports
+- Neo4j database integration
+- Automated graph construction
+- Node and relationship uniqueness constraints
+- Multi-case data isolation
+- Duplicate prevention during repeated imports
+- Transaction rollback on import failure
+- Automated unit and integration testing
 
-### Dataset Summary
+## Technology Stack
 
-| Metric | Count |
-|---|---:|
-| Entity types | 6 |
-| Relationship types | 8 |
-| CSV files | 14 |
-| Entities | 98 |
-| Relationships | 322 |
-| Total records | 420 |
-| Validation errors | 0 |
+| Technology | Purpose | Status |
+|---|---|---|
+| Python | Core programming language | Implemented |
+| Neo4j | Graph database | Implemented |
+| Cypher | Graph query language | Implemented |
+| CSV | Dataset storage and ingestion | Implemented |
+| python-dotenv | Environment configuration | Implemented |
+| unittest | Automated testing | Implemented |
+| FastAPI | Backend REST API | Planned |
+| React | Frontend application | Planned |
+| Cytoscape.js | Interactive graph visualisation | Planned |
+| NetworkX | Network analysis | Planned |
+| Git and GitHub | Version control | In use |
 
-### Data Processing Architecture
+## System Architecture
+
+The planned end-to-end architecture is:
 
 ```text
 Synthetic CSV Dataset
         |
         v
-CSV Reader and Dataset Loader
-        |
-        v
-Schema Validation
+Data Processing and Validation
         |
         v
 Data Normalization
         |
         v
-Data Type Conversion
+Neo4j Graph Database
         |
         v
-Case ID Assignment
+FastAPI Backend
         |
         v
-Processed Dataset and Report
+React Frontend + Cytoscape.js
 ```
 
-### Automated Testing
+The data processing and graph database layers are currently implemented. The API and frontend layers will be developed in subsequent phases.
 
-The data processing pipeline is tested using Python's built-in unittest framework.
+## Graph Data Model
+
+### Entity Types
+
+- Person
+- Organization
+- PhoneNumber
+- BankAccount
+- Vehicle
+- Location
+
+### Relationship Types
+
+- CALLED
+- TRANSFERRED
+- MET
+- OWNS
+- WORKS_FOR
+- TRAVELED_TO
+- LOCATED_AT
+- ASSOCIATED_WITH
+
+Entities and relationships are identified using a combination of `case_id` and `id`.
+
+## Synthetic Dataset
+
+The project currently includes a synthetic investigation dataset named `case_001`.
+
+| Metric | Count |
+|---|---:|
+| CSV files | 14 |
+| Entity types | 6 |
+| Relationship types | 8 |
+| Nodes | 98 |
+| Relationships | 322 |
+| Total records | 420 |
+
+All investigation data used in this project is synthetic.
+
+## Project Structure
+
+```text
+crim-net-anal/
+├── backend/
+│   └── app/
+│       ├── data_processing/
+│       │   ├── csv_reader.py
+│       │   ├── dataset_loader.py
+│       │   ├── normalizer.py
+│       │   ├── pipeline.py
+│       │   ├── report.py
+│       │   ├── schema.py
+│       │   ├── validator.py
+│       │   └── README.md
+│       └── database/
+│           ├── connection.py
+│           ├── constraints.py
+│           ├── importer.py
+│           └── README.md
+├── data/
+│   └── case_001/
+│       ├── nodes/
+│       ├── relationships/
+│       └── README.md
+├── docs/
+│   └── graph_data_model.md
+├── learning/
+├── tests/
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/HammeredThot/crim-net-anal.git
+cd crim-net-anal
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
+python -m venv .venv
+```
+
+### 3. Activate the Virtual Environment
+
+On Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 5. Configure Neo4j
+
+Install Neo4j Desktop, create a local Neo4j instance, and start it.
+
+Create an environment configuration file if one does not already exist:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the Neo4j connection details in `.env`:
+
+```ini
+NEO4J_URI=bolt://127.0.0.1:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=your_password_here
+NEO4J_DATABASE=neo4j
+```
+
+Replace the placeholder password with your actual database password.
+
+Never commit the `.env` file to GitHub.
+
+## Running the Database Module
+
+### Verify Database Connectivity
+
+```powershell
+python -m backend.app.database.connection
+```
+
+### Create Database Constraints
+
+```powershell
+python -m backend.app.database.constraints
+```
+
+### Import the Synthetic Dataset
+
+```powershell
+python -m backend.app.database.importer
+```
+
+The default dataset import should produce 98 nodes and 322 relationships.
+
+### Visualise the Graph
+
+Execute the following Cypher query in Neo4j:
+
+```cypher
+MATCH (n)-[r]->(m)
+WHERE n.case_id = "case_001"
+  AND r.case_id = "case_001"
+  AND m.case_id = "case_001"
+RETURN n, r, m
+LIMIT 500;
+```
+
+## Automated Testing
+
+Run the standard test suite:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
+To include database integration tests, start Neo4j and execute:
+
+```powershell
+$env:RUN_NEO4J_TESTS = "1"
+python -m unittest discover -s tests -v
+```
+
+Disable integration testing afterward:
+
+```powershell
+Remove-Item Env:RUN_NEO4J_TESTS
+```
+
+### Latest Test Results
+
 | Metric | Result |
 |---|---:|
-| Total tests | 76 |
-| Passed | 76 |
-| Failed | 0 |
+| Total tests | 88 |
+| Passed | 88 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
 | Pass rate | 100% |
 
-### Additional Documentation
+## Development Roadmap
 
-- [Operation Orion — Synthetic Dataset](data/case_001/README.md)
-- [Data Processing Pipeline](backend/app/data_processing/README.md)
+- [x] Phase 0 — Environment Setup and Version Control
+- [x] Phase 1 — Programming Foundations
+- [x] Phase 2 — Graph Theory and Data Modelling
+- [x] Phase 3 — Synthetic Dataset and Data Processing
+- [x] Phase 4 — Graph Database and Graph Construction
+- [ ] Phase 5 — FastAPI Backend Development
+- [ ] Phase 6 — React Frontend Development
+- [ ] Phase 7 — Interactive Graph Visualisation
+- [ ] Phase 8 — Network Analysis and Timeline Exploration
+- [ ] Phase 9 — Selected AI and Machine Learning Features
+- [ ] Phase 10 — Testing, Documentation and Final Submission
 
-### Development Progress
+## Current Limitations
 
-| Phase | Description | Status |
-|---|---|---|
-| Phase 0 | Environment and project setup | Completed |
-| Phase 1 | Programming foundations | Completed |
-| Phase 2 | Graph theory and data modelling | Completed |
-| Phase 3 | Synthetic dataset and data processing | Completed |
-| Phase 4 | Neo4j graph database integration | Pending |
-| Phase 5 | FastAPI backend development | Pending |
-| Phase 6 | React frontend development | Pending |
-| Phase 7 | Interactive graph visualization | Pending |
-| Phase 8 | Network analytics and timeline | Pending |
-| Phase 9 | Advanced AI/ML features | Pending |
-| Phase 10 | Testing, security and finalization | Pending |
+- The application does not yet have a REST API or web interface.
+- Advanced network analysis and AI features are not yet implemented.
+- Repeated imports do not automatically delete records removed from source datasets.
+- Changing the endpoints of existing relationships is not currently supported.
+- Logical case isolation does not provide user-level access control.
 
-### Next Development Phase
+## Additional Documentation
 
-Phase 4 will focus on Neo4j installation, database configuration, graph constraints, processed dataset ingestion and graph query execution.
+- [Graph Data Model](docs/graph_data_model.md)
+- [Synthetic Dataset](data/case_001/README.md)
+- [Data Processing Module](backend/app/data_processing/README.md)
+- [Database Module](backend/app/database/README.md)
+
+## Ethical and Security Considerations
+
+- Only synthetic investigation datasets are used.
+- Database credentials are excluded from version control.
+- The system does not predict criminal behaviour or determine guilt.
+- Connections between entities do not establish criminal involvement.
+- Analytical results are intended to support human interpretation and decision-making.
+
+## Project Status
+
+Under active development as an individual B.Tech CSE final-year project.
