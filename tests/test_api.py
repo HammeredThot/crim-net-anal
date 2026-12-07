@@ -1,0 +1,460 @@
+import unittest
+
+from fastapi.testclient import TestClient
+from backend.app.main import app
+
+from io import BytesIO
+
+from unittest.mock import patch
+from neo4j.exceptions import ServiceUnavailable
+
+from pathlib import Path
+from zipfile import ZipFile
+from uuid import uuid4
+
+import os
+
+@unittest.skipUnless(
+    os.getenv("RUN_NEO4J_TESTS") == "1",
+    "Neo4j API integration tests are disabled"
+)
+class TestAPI(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(app)
+        cls.client.__enter__()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client.__exit__(None, None, None)
+
+    def test_root(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "success")
+
+    def test_health(self):
+        response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "healthy")
+        self.assertEqual(response.json()["database"], "connected")
+
+    def test_cases(self):
+        response = self.client.get("/cases")
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertIn("total_cases", data)
+        self.assertIn("cases", data)
+
+        case_ids = [case["case_id"] for case in data["cases"]]
+
+        self.assertIn("case_001", case_ids)
+
+    def test_case_details(self):
+        response = self.client.get("/cases/case_001")
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["case_id"], "case_001")
+        self.assertEqual(data["total_nodes"], 98)
+        self.assertEqual(data["entity_counts"]["Person"], 25)
+        self.assertEqual(data["entity_counts"]["BankAccount"], 15)
+
+    def test_case_not_found(self):
+        response = self.client.get("/cases/case_999999999")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_entities(self):
+        response = self.client.get(
+            "/entities",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total_entities"], 98)
+
+    def test_entity_type_filter(self):
+        response = self.client.get(
+            "/entities",
+            params={
+                "case_id": "case_001",
+                "entity_type": "Person"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["total_entities"], 25)
+
+        for entity in data["entities"]:
+            self.assertEqual(entity["entity_type"], "Person")
+
+    def test_entity_search(self):
+        response = self.client.get(
+            "/entities",
+            params={
+                "case_id": "case_001",
+                "search": "Arun Mehta"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        entity_ids = [
+            entity["id"]
+            for entity in response.json()["entities"]
+        ]
+
+        self.assertIn("P001", entity_ids)
+
+    def test_entity_details(self):
+        response = self.client.get(
+            "/entities/P001",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["id"], "P001")
+        self.assertEqual(data["entity_type"], "Person")
+        self.assertEqual(data["properties"]["name"], "Arun Mehta")
+
+    def test_entity_not_found(self):
+        response = self.client.get(
+            "/entities/XYZ999",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_entity_connections(self):
+        response = self.client.get(
+            "/entities/P001/connections",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["entity_id"], "P001")
+        self.assertEqual(data["total_connections"], 9)
+        self.assertEqual(len(data["connections"]), 9)
+
+    def test_graph(self):
+        response = self.client.get(
+            "/graph",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["total_nodes"], 98)
+        self.assertEqual(data["total_edges"], 322)
+        self.assertEqual(len(data["nodes"]), 98)
+        self.assertEqual(len(data["edges"]), 322)
+
+    def test_graph_relationship_filter(self):
+        response = self.client.get(
+            "/graph",
+            params={
+                "case_id": "case_001",
+                "relationship_type": "CALLED"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["total_nodes"], 98)
+        self.assertEqual(data["total_edges"], 80)
+
+        for edge in data["edges"]:
+            self.assertEqual(edge["relationship_type"], "CALLED")
+
+    def test_graph_invalid_case(self):
+        response = self.client.get(
+            "/graph",
+            params={"case_id": "case_999999999"}
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_graph_edge_integrity(self):
+        response = self.client.get(
+            "/graph",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        node_ids = {node["id"] for node in data["nodes"]}
+
+        for edge in data["edges"]:
+            self.assertIn(edge["source"], node_ids)
+            self.assertIn(edge["target"], node_ids)
+
+    def test_upload_invalid_case_id(self):
+        response = self.client.post(
+            "/upload",
+            data={"case_id": "hello"},
+            files={
+                "file": (
+                    "dataset.zip",
+                    BytesIO(b"test"),
+                    "application/zip"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"],
+            "Invalid case ID format."
+        )
+
+    def test_upload_invalid_file_type(self):
+        response = self.client.post(
+            "/upload",
+            data={"case_id": "case_999999998"},
+            files={
+                "file": (
+                    "persons.csv",
+                    BytesIO(b"id,name"),
+                    "text/csv"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_upload_invalid_zip(self):
+        response = self.client.post(
+            "/upload",
+            data={"case_id": "case_999999998"},
+            files={
+                "file": (
+                    "fake.zip",
+                    BytesIO(b"This is not a ZIP file."),
+                    "application/zip"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_upload_duplicate_case(self):
+        response = self.client.post(
+            "/upload",
+            data={"case_id": "case_001"},
+            files={
+                "file": (
+                    "dataset.zip",
+                    BytesIO(b"test"),
+                    "application/zip"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"],
+            "Case ID already exists."
+        )
+
+    def test_upload_missing_file(self):
+        response = self.client.post(
+            "/upload",
+            data={"case_id": "case_999999998"}
+        )
+
+        self.assertEqual(response.status_code, 422)
+
+    def test_cors_allowed_origin(self):
+        response = self.client.get(
+            "/",
+            headers={
+                "Origin": "http://localhost:5173"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "http://localhost:5173"
+        )
+
+    def test_cors_disallowed_origin(self):
+        response = self.client.get(
+            "/",
+            headers={
+                "Origin": "http://unknown-site.example"
+            }
+        )
+
+        self.assertNotIn(
+            "access-control-allow-origin",
+            response.headers
+        )
+
+    def test_database_unavailable(self):
+        with patch.object(
+            app.state.driver,
+            "execute_query",
+            side_effect=ServiceUnavailable("Simulated failure")
+        ):
+            response = self.client.get("/cases")
+
+        self.assertEqual(response.status_code, 503)
+
+        self.assertEqual(
+            response.json()["detail"],
+            "Database is temporarily unavailable."
+        )
+
+    def test_upload_valid_dataset(self):
+        case_id = f"case_{uuid4().int % 900000000 + 100000000}"
+
+        dataset_path = Path("data/case_001")
+        zip_buffer = BytesIO()
+
+        with ZipFile(zip_buffer, "w") as archive:
+            for csv_file in dataset_path.rglob("*.csv"):
+                archive.write(
+                    csv_file,
+                    csv_file.relative_to(dataset_path)
+                )
+
+        zip_buffer.seek(0)
+
+        driver = app.state.driver
+        database = app.state.database
+
+        existing = self.client.get(f"/cases/{case_id}")
+        self.assertEqual(existing.status_code, 404)
+
+        try:
+            response = self.client.post(
+                "/upload",
+                data={"case_id": case_id},
+                files={
+                    "file": (
+                        "dataset.zip",
+                        zip_buffer,
+                        "application/zip"
+                    )
+                }
+            )
+
+            self.assertEqual(response.status_code, 201)
+
+            data = response.json()
+
+            self.assertTrue(data["success"])
+            self.assertEqual(data["case_id"], case_id)
+
+            summary = data["import_summary"]
+
+            self.assertEqual(summary["total_nodes"], 98)
+            self.assertEqual(summary["total_relationships"], 322)
+
+            graph_response = self.client.get(
+                "/graph",
+                params={"case_id": case_id}
+            )
+
+            self.assertEqual(graph_response.status_code, 200)
+            self.assertEqual(graph_response.json()["total_nodes"], 98)
+            self.assertEqual(graph_response.json()["total_edges"], 322)
+
+        finally:
+            driver.execute_query(
+                """
+                MATCH (n {case_id: $case_id})
+                DETACH DELETE n
+                """,
+                case_id=case_id,
+                database_=database
+            )
+
+    def test_upload_invalid_dataset(self):
+        case_id = f"case_{uuid4().int % 900000000 + 100000000}"
+
+        dataset_path = Path("data/case_001")
+        zip_buffer = BytesIO()
+
+        with ZipFile(zip_buffer, "w") as archive:
+            for csv_file in dataset_path.rglob("*.csv"):
+
+                relative_path = csv_file.relative_to(dataset_path)
+
+                if relative_path.as_posix() == "nodes/persons.csv":
+                    content = csv_file.read_text(encoding="utf-8")
+                    content = content.replace(",42,", ",-10,", 1)
+
+                    archive.writestr(
+                        relative_path.as_posix(),
+                        content
+                    )
+
+                else:
+                    archive.write(csv_file, relative_path)
+
+        zip_buffer.seek(0)
+
+        driver = app.state.driver
+        database = app.state.database
+
+        existing = self.client.get(f"/cases/{case_id}")
+        self.assertEqual(existing.status_code, 404)
+
+        try:
+            response = self.client.post(
+                "/upload",
+                data={"case_id": case_id},
+                files={
+                    "file": (
+                        "invalid_dataset.zip",
+                        zip_buffer,
+                        "application/zip"
+                    )
+                }
+            )
+
+            self.assertEqual(response.status_code, 422)
+
+            case_response = self.client.get(f"/cases/{case_id}")
+
+            self.assertEqual(case_response.status_code, 404)
+
+        finally:
+            driver.execute_query(
+                """
+                MATCH (n {case_id: $case_id})
+                DETACH DELETE n
+                """,
+                case_id=case_id,
+                database_=database
+            )
+
+if __name__ == "__main__":
+    unittest.main()

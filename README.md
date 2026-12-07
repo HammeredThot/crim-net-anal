@@ -303,3 +303,113 @@ Remove-Item Env:RUN_NEO4J_TESTS
 ## Project Status
 
 Under active development as an individual B.Tech CSE final-year project.
+
+## Phase 5 — FastAPI Backend Development
+
+**Status: Completed**
+
+### Implemented Features
+
+- REST API using FastAPI.
+- Uvicorn development server.
+- Automatic Swagger and OpenAPI documentation.
+- Neo4j connection lifecycle management.
+- Database health monitoring.
+- Case listing and case summaries.
+- Entity retrieval, searching and filtering.
+- Entity details and relationship exploration.
+- Graph retrieval and relationship filtering.
+- ZIP-based CSV dataset upload.
+- Dataset validation and transactional graph import.
+- Duplicate case prevention.
+- Upload security and size restrictions.
+- HTTP error handling.
+- CORS configuration for React frontend integration.
+
+### Backend Structure
+
+```text
+backend/
+└── app/
+    ├── __init__.py
+    ├── main.py
+    ├── data_processing/
+    ├── database/
+    └── services/
+        ├── __init__.py
+        └── upload.py
+```
+
+### Running the Backend
+
+Activate the virtual environment:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Start the Neo4j database using Neo4j Desktop.
+
+Start the FastAPI server:
+
+```powershell
+python -m uvicorn backend.app.main:app --reload
+```
+
+Access the application:
+
+- Backend: http://127.0.0.1:8000
+- Swagger UI: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API status |
+| GET | `/health` | Database health |
+| GET | `/cases` | List investigation cases |
+| GET | `/cases/{case_id}` | Case summary |
+| GET | `/entities` | Entity retrieval and search |
+| GET | `/entities/{entity_id}` | Entity details |
+| GET | `/entities/{entity_id}/connections` | Entity relationships |
+| GET | `/graph` | Graph visualization data |
+| POST | `/upload` | Dataset upload and import |
+
+### Automated Testing
+
+Phase 5 introduces:
+
+- 25 API integration tests.
+- 10 upload service unit tests.
+- 35 additional automated tests.
+
+Run the complete test suite with Neo4j integration enabled:
+
+```powershell
+$env:RUN_NEO4J_TESTS = "1"
+python -m unittest discover -s tests -v
+```
+
+Run database-independent tests:
+
+```powershell
+$env:RUN_NEO4J_TESTS = "0"
+python -m unittest discover -s tests -v
+```
+
+### Documentation
+
+See [Backend API Documentation](docs/backend_api.md) for endpoint details, query parameters, upload requirements, security mechanisms and current limitations.
+
+### Next Phase
+
+Phase 6 — React Frontend Development.
+
+The frontend will communicate with the FastAPI backend and provide an interactive interface for exploring synthetic investigation networks.
