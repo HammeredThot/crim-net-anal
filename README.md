@@ -470,3 +470,48 @@ architecture, features and build instructions.
 Phase 7 will introduce interactive network graph visualization
 using Cytoscape.js and complete the initial end-to-end MVP.
 
+
+## Phase 7 - Interactive Network Visualization and MVP
+
+Status: Completed
+
+### Implemented Features
+
+- Cytoscape.js interactive network visualization.
+- Case-specific graph retrieval through FastAPI.
+- Distinct colors and shapes for six entity types.
+- Entity labels, relationship labels and directional arrows.
+- Interactive node selection and entity details.
+- Connected-node and relationship highlighting.
+- Relationship type filtering.
+- Graph-based entity search.
+- Automatic zoom and centering on selected entities.
+- Graph zoom, pan and fit controls.
+- Original node position restoration.
+- Direct network exploration from case details.
+- Direct network exploration after dataset upload.
+- Loading, error, retry and empty-state handling.
+
+### Verification Results
+
+- Backend automated tests: 123 passed.
+- Frontend ESLint: 0 errors and 0 warnings.
+- Frontend production build: successful.
+- End-to-end upload-to-graph workflow: successful.
+- Dataset verification: 98 entities and 322 relationships.
+
+### Known Limitations
+
+- Large frontend JavaScript bundle; code splitting deferred.
+- Graph layouts may differ between case loads.
+- Graph search is limited to currently loaded entities.
+- Advanced analytics and AI features are not yet implemented.
+- Intended for local use with synthetic or anonymized datasets.
+- Decision-support only; does not determine criminal guilt.
+
+### Iteration 1 - Functional MVP
+
+The complete dataset ingestion, validation, storage,
+API retrieval and interactive visualization workflow
+has been implemented and verified.
+

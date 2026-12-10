@@ -4,7 +4,7 @@ import ErrorMessage from '../components/ErrorMessage.jsx'
 import { useState, useEffect } from 'react'
 import { getCaseDetails } from '../services/api.js'
 
-function CaseDetails({ caseId, onBack }) {
+function CaseDetails({ caseId, onBack, onExploreNetwork }) {
   const [details, setDetails] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -53,6 +53,15 @@ function CaseDetails({ caseId, onBack }) {
             </div>
           </div>
 
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => onExploreNetwork(caseId)}
+            style={{ margin: '16px 0' }}
+          >
+            Explore Network
+          </button>
+
           <h3>Entity Breakdown</h3>
 
           <div className="stats-grid">
@@ -72,4 +81,5 @@ function CaseDetails({ caseId, onBack }) {
 }
 
 export default CaseDetails
+
 

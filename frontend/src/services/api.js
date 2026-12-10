@@ -73,3 +73,13 @@ export async function uploadDataset(caseId, file) {
 
   return data
 }
+
+export function getGraph(caseId, relationshipType = '') {
+  const params = new URLSearchParams({ case_id: caseId })
+
+  if (relationshipType) {
+    params.set('relationship_type', relationshipType)
+  }
+
+  return request(`/graph?${params.toString()}`)
+}

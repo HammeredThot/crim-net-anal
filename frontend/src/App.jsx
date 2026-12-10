@@ -8,6 +8,7 @@ import Cases from './pages/Cases.jsx'
 import CaseDetails from './pages/CaseDetails.jsx'
 import EntitySearch from './pages/EntitySearch.jsx'
 import Upload from './pages/Upload.jsx'
+import Network from './pages/Network.jsx'
 import { getCases } from './services/api.js'
 import './App.css'
 
@@ -62,11 +63,17 @@ function App() {
     setActivePage('case-details')
   }
 
+  function handleExploreNetwork(caseId) {
+    setSelectedCase(caseId)
+    setActivePage('network')
+  }
+
   function renderPage() {
     const requiresCases = [
       'dashboard',
       'cases',
-      'search'
+      'search',
+      'network'
     ].includes(activePage)
 
     if (requiresCases && loading) {
@@ -111,6 +118,7 @@ function App() {
             key={selectedCase}
             caseId={selectedCase}
             onBack={() => setActivePage('cases')}
+            onExploreNetwork={handleExploreNetwork}
           />
         )
 
@@ -118,10 +126,17 @@ function App() {
         return <EntitySearch cases={cases} />
 
       case 'network':
-        return <h2>Network Graph</h2>
+        return <Network
+          key={selectedCase || 'default'}
+          cases={cases}
+          initialCaseId={selectedCase}
+        />
 
       case 'upload':
-        return <Upload onUploadSuccess={loadCases} />
+        return <Upload
+          onUploadSuccess={loadCases}
+          onExploreNetwork={handleExploreNetwork}
+        />
 
       default:
         return <h2>Page not found</h2>
@@ -147,4 +162,6 @@ function App() {
 }
 
 export default App
+
+
 

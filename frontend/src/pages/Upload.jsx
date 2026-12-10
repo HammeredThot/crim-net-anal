@@ -1,7 +1,7 @@
 ﻿import { useState, useRef } from 'react'
 import { uploadDataset } from '../services/api.js'
 
-function Upload({ onUploadSuccess }) {
+function Upload({ onUploadSuccess, onExploreNetwork }) {
   const [caseId, setCaseId] = useState('')
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -129,6 +129,15 @@ function Upload({ onUploadSuccess }) {
           <h3>Upload Successful</h3>
           <p>Case {result.case_id} has been imported.</p>
           <p>The dataset is now available for investigation.</p>
+
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => onExploreNetwork(result.case_id)}
+            style={{ marginTop: '12px' }}
+          >
+            Explore Uploaded Network
+          </button>
         </div>
       )}
 
@@ -149,3 +158,4 @@ function Upload({ onUploadSuccess }) {
 }
 
 export default Upload
+
