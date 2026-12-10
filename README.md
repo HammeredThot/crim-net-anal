@@ -413,3 +413,60 @@ See [Backend API Documentation](docs/backend_api.md) for endpoint details, query
 Phase 6 — React Frontend Development.
 
 The frontend will communicate with the FastAPI backend and provide an interactive interface for exploring synthetic investigation networks.
+## Phase 6 - React Frontend
+
+### Implemented Features
+
+- Responsive application layout and sidebar navigation.
+- Dashboard with case, entity and relationship statistics.
+- Investigation case listing and case details.
+- Entity search and entity type filtering.
+- Entity properties and relationship details panel.
+- Dataset ZIP upload with validation and error handling.
+- Automatic case-list refresh after successful uploads.
+- Reusable loading and error components.
+- Retry mechanism for failed case-list requests.
+
+### Running the Full Application
+
+1. Start the Neo4j database.
+2. Activate the Python virtual environment.
+3. Start the FastAPI backend:
+
+       python -m uvicorn backend.app.main:app --reload
+
+4. Open another terminal and start the React frontend:
+
+       cd frontend
+       npm ci
+       npm run dev
+
+5. Open http://localhost:5173 in a browser.
+
+### Application Services
+
+| Service | Address |
+|---------|---------|
+| React Development Server | http://localhost:5173 |
+| React Production Preview | http://localhost:4173 |
+| FastAPI Backend | http://127.0.0.1:8000 |
+| Swagger API Documentation | http://127.0.0.1:8000/docs |
+| Neo4j Bolt Connection | bolt://localhost:7687 |
+
+### Testing
+
+- Backend regression suite: 123 tests passed.
+- Frontend production build: successful.
+- CORS tests cover development and production preview origins.
+- Manual frontend integration testing.
+
+### Frontend Documentation
+
+See [Frontend README](frontend/README.md) for installation,
+architecture, features and build instructions.
+
+### Next Phase
+
+Phase 7 will introduce interactive network graph visualization
+using Cytoscape.js and complete the initial end-to-end MVP.
+

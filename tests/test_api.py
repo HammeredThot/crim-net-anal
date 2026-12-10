@@ -1,4 +1,4 @@
-import unittest
+﻿import unittest
 
 from fastapi.testclient import TestClient
 from backend.app.main import app
@@ -289,19 +289,26 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
 
     def test_cors_allowed_origin(self):
-        response = self.client.get(
-            "/",
-            headers={
-                "Origin": "http://localhost:5173"
-            }
-        )
+        allowed_origins = [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173"
+        ]
 
-        self.assertEqual(response.status_code, 200)
+        for origin in allowed_origins:
+            with self.subTest(origin=origin):
+                response = self.client.get(
+                    "/",
+                    headers={"Origin": origin}
+                )
 
-        self.assertEqual(
-            response.headers["access-control-allow-origin"],
-            "http://localhost:5173"
-        )
+                self.assertEqual(response.status_code, 200)
+
+                self.assertEqual(
+                    response.headers["access-control-allow-origin"],
+                    origin
+                )
 
     def test_cors_disallowed_origin(self):
         response = self.client.get(

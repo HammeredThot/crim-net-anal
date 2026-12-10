@@ -1,0 +1,75 @@
+﻿const API_BASE_URL = 'http://127.0.0.1:8000'
+
+async function request(endpoint) {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`)
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`)
+  }
+
+  return response.json()
+}
+
+export function getCases() {
+  return request('/cases')
+}
+
+export function getCaseDetails(caseId) {
+  return request(`/cases/${encodeURIComponent(caseId)}`)
+}
+
+export function getEntities(caseId, search = '', entityType = '') {
+  const params = new URLSearchParams()
+
+  params.set('case_id', caseId)
+
+  if (search.trim()) {
+    params.set('search', search.trim())
+  }
+
+  if (entityType) {
+    params.set('entity_type', entityType)
+  }
+
+  return request(`/entities?${params.toString()}`)
+}
+
+export function getEntityDetails(caseId, entityId) {
+  const params = new URLSearchParams({ case_id: caseId })
+
+  return request(
+    `/entities/${encodeURIComponent(entityId)}?${params.toString()}`
+  )
+}
+
+export function getEntityConnections(caseId, entityId) {
+  const params = new URLSearchParams({ case_id: caseId })
+
+  return request(
+    `/entities/${encodeURIComponent(entityId)}/connections?${params.toString()}`
+  )
+}
+
+export async function uploadDataset(caseId, file) {
+  const formData = new FormData()
+
+  formData.append('case_id', caseId)
+  formData.append('file', file)
+
+  const response = await fetch(`${API_BASE_URL}/upload`, {
+    method: 'POST',
+    body: formData
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === 'string'
+        ? data.detail
+        : `Upload failed: HTTP ${response.status}`
+    )
+  }
+
+  return data
+}
