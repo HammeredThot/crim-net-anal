@@ -593,6 +593,130 @@ class TestAPI(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+
+    def test_timeline_all_events(self):
+        response = self.client.get(
+            "/timeline",
+            params={"case_id": "case_001"}
+        )
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+        self.assertEqual(data["total_events"], 322)
+        self.assertEqual(data["returned_events"], 322)
+        self.assertEqual(len(data["events"]), 322)
+
+    def test_timeline_relationship_filter(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "relationship_type": "CALLED"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+        self.assertEqual(data["returned_events"], 80)
+
+        for event in data["events"]:
+            self.assertEqual(event["relationship_type"], "CALLED")
+
+    def test_timeline_date_range(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "start_date": "2026-01-01",
+                "end_date": "2026-01-10",
+                "relationship_type": "CALLED"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+
+        events = response.json()["events"]
+        self.assertGreater(len(events), 0)
+
+        for event in events:
+            event_date = event["start"][:10]
+            self.assertGreaterEqual(event_date, "2026-01-01")
+            self.assertLessEqual(event_date, "2026-01-10")
+
+    def test_timeline_chronological_order(self):
+        from backend.app.services.timeline import temporal_sort_key
+
+        response = self.client.get(
+            "/timeline",
+            params={"case_id": "case_001"}
+        )
+        self.assertEqual(response.status_code, 200)
+
+        events = response.json()["events"]
+        keys = [
+            (temporal_sort_key(event["start"]), event["id"])
+            for event in events
+        ]
+
+        self.assertEqual(keys, sorted(keys))
+
+    def test_timeline_period_relationships(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "relationship_type": "WORKS_FOR"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+
+        events = response.json()["events"]
+        self.assertEqual(len(events), 20)
+
+        for event in events:
+            self.assertEqual(event["event_type"], "period")
+
+    def test_timeline_invalid_date_range(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "start_date": "2026-01-20",
+                "end_date": "2026-01-10"
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_timeline_invalid_date_format(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "start_date": "invalid"
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_timeline_invalid_relationship_type(self):
+        response = self.client.get(
+            "/timeline",
+            params={
+                "case_id": "case_001",
+                "relationship_type": "INVALID"
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_timeline_invalid_case(self):
+        response = self.client.get(
+            "/timeline",
+            params={"case_id": "case_999"}
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_timeline_missing_case(self):
+        response = self.client.get("/timeline")
+        self.assertEqual(response.status_code, 422)
+
     def test_upload_invalid_case_id(self):
         response = self.client.post(
             "/upload",

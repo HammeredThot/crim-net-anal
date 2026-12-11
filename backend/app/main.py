@@ -1,3 +1,4 @@
+from backend.app.services.timeline import extract_timeline, filter_timeline
 from backend.app.services.financial import filter_transactions, summarize_transactions, find_transaction_chains
 from backend.app.services.analytics import build_networkx_graph, find_shortest_path, calculate_centrality
 from backend.app.services.graph import retrieve_graph
@@ -543,6 +544,72 @@ def get_financial_chains(
         "limit": limit,
         "total_chains": len(chains),
         "chains": chains
+    }
+
+
+
+@app.get("/timeline")
+def get_timeline(
+    request: Request,
+    case_id: str,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    relationship_type: str | None = None
+):
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    valid_types = {
+        "CALLED",
+        "TRANSFERRED",
+        "MET",
+        "OWNS",
+        "WORKS_FOR",
+        "TRAVELED_TO",
+        "LOCATED_AT",
+        "ASSOCIATED_WITH"
+    }
+
+    if relationship_type and relationship_type not in valid_types:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid relationship type"
+        )
+
+    events = extract_timeline(graph_data)
+
+    try:
+        filtered = filter_timeline(
+            events,
+            start_date=start_date,
+            end_date=end_date,
+            relationship_type=relationship_type
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        ) from exc
+
+    return {
+        "case_id": case_id,
+        "filters": {
+            "start_date": start_date,
+            "end_date": end_date,
+            "relationship_type": relationship_type
+        },
+        "total_events": len(events),
+        "returned_events": len(filtered),
+        "events": filtered
     }
 
 

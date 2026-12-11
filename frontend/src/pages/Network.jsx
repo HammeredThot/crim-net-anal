@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
 import FinancialPanel from '../components/FinancialPanel.jsx'
 import FinancialChains from '../components/FinancialChains.jsx'
+import TimelinePanel from '../components/TimelinePanel.jsx'
 import EntityDetails from '../components/EntityDetails.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
@@ -20,6 +21,38 @@ const relationshipTypes = [
   'ASSOCIATED_WITH'
 ]
 
+
+function getTimelineGraph(graph, events) {
+  if (events === null) {
+    return graph
+  }
+
+  const eventIds = new Set(events.map((event) => event.id))
+
+  const edges = graph.edges.filter(
+    (edge) => eventIds.has(edge.id)
+  )
+
+  const connectedIds = new Set()
+
+  for (const edge of edges) {
+    connectedIds.add(edge.source)
+    connectedIds.add(edge.target)
+  }
+
+  const nodes = graph.nodes.filter(
+    (node) => connectedIds.has(node.id)
+  )
+
+  return {
+    ...graph,
+    nodes,
+    edges,
+    total_nodes: nodes.length,
+    total_edges: edges.length
+  }
+}
+
 export default function Network({ cases, initialCaseId }) {
   const [caseId, setCaseId] = useState(
     cases.some((item) => item.case_id === initialCaseId)
@@ -28,6 +61,7 @@ export default function Network({ cases, initialCaseId }) {
   )
   const [graph, setGraph] = useState(null)
   const [pathResult, setPathResult] = useState(null)
+  const [timelineEvents, setTimelineEvents] = useState(null)
   const [search, setSearch] = useState('')
   const [relationshipType, setRelationshipType] = useState('')
   const [selectedEntityId, setSelectedEntityId] = useState(null)
@@ -57,6 +91,7 @@ export default function Network({ cases, initialCaseId }) {
   }, [caseId, relationshipType, retry])
 
   function handleCaseChange(event) {
+    setTimelineEvents(null)
     setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
@@ -67,6 +102,7 @@ export default function Network({ cases, initialCaseId }) {
   }
 
   function handleRelationshipChange(event) {
+    setTimelineEvents(null)
     setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
@@ -82,8 +118,15 @@ export default function Network({ cases, initialCaseId }) {
     setRetry((value) => value + 1)
   }
 
-  const searchResults = search.trim() && graph
-    ? graph.nodes.filter((node) => {
+  const visibleGraph = useMemo(
+    () => graph ? getTimelineGraph(graph, timelineEvents) : null,
+    [graph, timelineEvents]
+  )
+
+  const timelineActive = timelineEvents !== null
+
+  const searchResults = search.trim() && visibleGraph
+    ? visibleGraph.nodes.filter((node) => {
         const query = search.trim().toLowerCase()
 
         return [
@@ -169,7 +212,7 @@ export default function Network({ cases, initialCaseId }) {
           {!loading && !error && graph && (
             <>
               <p>
-                Entities: {graph.total_nodes} | Relationships: {graph.total_edges}
+                Entities: {visibleGraph.total_nodes} | Relationships: {visibleGraph.total_edges}
               </p>
 
               <div style={{ margin: '16px 0' }}>
@@ -239,7 +282,7 @@ export default function Network({ cases, initialCaseId }) {
                 )}
               </div>
 
-              {!relationshipType ? (
+              {!relationshipType && !timelineActive ? (
                 <PathFinder
                   key={caseId}
                   caseId={caseId}
@@ -248,11 +291,11 @@ export default function Network({ cases, initialCaseId }) {
                 />
               ) : (
                 <p>
-                  Select All relationships to use shortest path analysis.
+                  Reset the timeline and select All relationships to use shortest path analysis.
                 </p>
               )}
 
-              {!relationshipType && (
+              {!relationshipType && !timelineActive && (
                 <CentralityPanel
                   key={caseId}
                   caseId={caseId}
@@ -263,7 +306,7 @@ export default function Network({ cases, initialCaseId }) {
                 />
               )}
 
-              {(!relationshipType || relationshipType === 'TRANSFERRED') && (
+              {!timelineActive && (!relationshipType || relationshipType === 'TRANSFERRED') && (
                 <>
                   <FinancialPanel
                     key={`financial-${caseId}`}
@@ -279,7 +322,25 @@ export default function Network({ cases, initialCaseId }) {
                 </>
               )}
 
-              {graph.nodes.length > 0 ? (
+              <TimelinePanel
+                key={`timeline-${caseId}-${relationshipType}`}
+                caseId={caseId}
+                onTimelineApply={(events) => {
+                  setTimelineEvents(events)
+                  setSearch('')
+                  setPathResult(null)
+                  setSelectedEntityId(null)
+                }}
+              />
+
+              {timelineEvents !== null && (
+                <p>
+                  Timeline filter active.
+                  Only matching relationships are displayed. Other analytical tools are unavailable until the timeline is reset.
+                </p>
+              )}
+
+              {visibleGraph.nodes.length > 0 ? (
                 <div style={{
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -292,7 +353,7 @@ export default function Network({ cases, initialCaseId }) {
                   }}>
                     <NetworkGraph
                       key={caseId}
-                      graph={graph}
+                      graph={visibleGraph}
                       pathResult={pathResult}
                       selectedEntityId={selectedEntityId}
                       onNodeSelect={setSelectedEntityId}
@@ -316,7 +377,11 @@ export default function Network({ cases, initialCaseId }) {
                   )}
                 </div>
               ) : (
-                <p>No entities available in this case.</p>
+                <p>
+                  {timelineActive
+                    ? 'No relationships match the applied timeline and graph filters.'
+                    : 'No entities available in this case.'}
+                </p>
               )}
             </>
           )}

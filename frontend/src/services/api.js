@@ -147,3 +147,18 @@ export function getFinancialChains(
 
   return request(`/analytics/financial-chains?${params.toString()}`)
 }
+
+
+export function getTimeline(caseId, filters = {}) {
+  const params = new URLSearchParams({
+    case_id: caseId
+  })
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== '' && value !== null && value !== undefined) {
+      params.set(key, String(value))
+    }
+  }
+
+  return request(`/timeline?${params.toString()}`)
+}

@@ -515,3 +515,59 @@ The complete dataset ingestion, validation, storage,
 API retrieval and interactive visualization workflow
 has been implemented and verified.
 
+
+## Graph Analytics and Timeline (Phase 8)
+
+### Shortest Path Analysis
+
+- Directed and undirected shortest path analysis using NetworkX.
+- Interactive source and destination entity selection.
+- Visual highlighting of paths in the network graph.
+- Support for parallel relationships.
+
+### Centrality Analysis
+
+- Degree centrality for identifying highly connected entities.
+- Betweenness centrality for identifying intermediary entities.
+- Ranked results with interactive entity selection.
+- Centrality scores describe network structure, not criminal guilt.
+
+### Financial Analysis
+
+- Transaction filtering by currency and amount.
+- Transaction summaries and currency-specific totals.
+- Financial chain detection with configurable hop limits.
+- Chronological, same-currency transaction chains.
+- Interactive highlighting of financial chains.
+- Transaction amounts represented in minor currency units.
+
+Financial chains represent possible transaction connections,
+not proof that the same funds moved through every account.
+
+### Timeline Analysis
+
+- Chronological exploration of case relationships.
+- Support for point events and relationship periods.
+- Date range and relationship type filtering.
+- Interactive event details.
+- Timeline-based graph filtering.
+- Dynamic entity and relationship counts.
+- Search restricted to visible entities.
+- Graph reset functionality.
+
+Other analytical tools are unavailable while timeline-based
+graph filtering is active because they analyze the full case.
+
+### Analytics API Endpoints
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | /path | Shortest path analysis |
+| GET | /analytics/centrality | Centrality rankings |
+| GET | /analytics/transactions | Financial transaction analysis |
+| GET | /analytics/financial-chains | Financial chain detection |
+| GET | /timeline | Timeline extraction and filtering |
+
+All analytical features operate on synthetic case data and
+are intended for exploratory decision support only.
+
