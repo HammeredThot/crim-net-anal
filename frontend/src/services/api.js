@@ -100,3 +100,13 @@ export function getShortestPath(
 
   return request(`/path?${params.toString()}`)
 }
+
+export function getCentrality(caseId, metric = 'degree', limit = 10) {
+  const params = new URLSearchParams({
+    case_id: caseId,
+    metric,
+    limit: String(limit),
+  })
+
+  return request(`/analytics/centrality?${params.toString()}`)
+}

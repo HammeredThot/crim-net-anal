@@ -350,6 +350,119 @@ class TestAPI(unittest.TestCase):
         self.assertIsNotNone(parsed.utcoffset())
 
 
+
+    def test_centrality_degree(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={
+                "case_id": "case_001",
+                "metric": "degree",
+                "limit": 5
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["total_entities"], 98)
+        self.assertEqual(data["returned_entities"], 5)
+        self.assertEqual(len(data["results"]), 5)
+
+        scores = [
+            item["degree_centrality"]
+            for item in data["results"]
+        ]
+
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_centrality_betweenness(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={
+                "case_id": "case_001",
+                "metric": "betweenness",
+                "limit": 5
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        scores = [
+            item["betweenness_centrality"]
+            for item in data["results"]
+        ]
+
+        self.assertEqual(len(scores), 5)
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_centrality_default_parameters(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={"case_id": "case_001"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertEqual(data["metric"], "degree")
+        self.assertEqual(data["returned_entities"], 10)
+
+    def test_centrality_ranks(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={"case_id": "case_001", "limit": 5}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        ranks = [
+            item["rank"]
+            for item in response.json()["results"]
+        ]
+
+        self.assertEqual(ranks, [1, 2, 3, 4, 5])
+
+    def test_centrality_invalid_case(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={"case_id": "case_999"}
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_centrality_invalid_metric(self):
+        response = self.client.get(
+            "/analytics/centrality",
+            params={
+                "case_id": "case_001",
+                "metric": "invalid"
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_centrality_invalid_limit(self):
+        for limit in [-1, 0, 101]:
+            with self.subTest(limit=limit):
+                response = self.client.get(
+                    "/analytics/centrality",
+                    params={
+                        "case_id": "case_001",
+                        "limit": limit
+                    }
+                )
+
+                self.assertEqual(response.status_code, 400)
+
+    def test_centrality_missing_case_id(self):
+        response = self.client.get("/analytics/centrality")
+
+        self.assertEqual(response.status_code, 422)
+
     def test_upload_invalid_case_id(self):
         response = self.client.post(
             "/upload",

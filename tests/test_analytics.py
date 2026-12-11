@@ -172,3 +172,96 @@ class TestSerialization(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCentrality(unittest.TestCase):
+
+    def setUp(self):
+        import networkx as nx
+
+        self.graph = nx.MultiDiGraph()
+
+        for node_id in ["A", "B", "C", "D", "E"]:
+            self.graph.add_node(
+                node_id,
+                entity_type="Person",
+                properties={}
+            )
+
+        for target in ["B", "C", "D", "E"]:
+            self.graph.add_edge("A", target)
+
+    def get_scores(self):
+        from backend.app.services.analytics import calculate_centrality
+
+        return {
+            item["id"]: item
+            for item in calculate_centrality(self.graph)
+        }
+
+    def test_degree_centrality(self):
+        scores = self.get_scores()
+
+        self.assertEqual(scores["A"]["degree"], 4)
+        self.assertAlmostEqual(scores["A"]["degree_centrality"], 1.0)
+
+        for node_id in ["B", "C", "D", "E"]:
+            self.assertEqual(scores[node_id]["degree"], 1)
+            self.assertAlmostEqual(
+                scores[node_id]["degree_centrality"], 0.25
+            )
+
+    def test_betweenness_centrality(self):
+        scores = self.get_scores()
+
+        self.assertAlmostEqual(
+            scores["A"]["betweenness_centrality"], 1.0
+        )
+
+        for node_id in ["B", "C", "D", "E"]:
+            self.assertAlmostEqual(
+                scores[node_id]["betweenness_centrality"], 0.0
+            )
+
+    def test_parallel_relationships(self):
+        original = self.get_scores()
+        self.graph.add_edge("A", "B")
+        self.assertEqual(self.get_scores(), original)
+
+    def test_reverse_relationships(self):
+        original = self.get_scores()
+        self.graph.add_edge("B", "A")
+        self.assertEqual(self.get_scores(), original)
+
+    def test_self_loops(self):
+        original = self.get_scores()
+        self.graph.add_edge("A", "A")
+        self.assertEqual(self.get_scores(), original)
+
+    def test_disconnected_entity(self):
+        self.graph.add_node(
+            "F",
+            entity_type="Person",
+            properties={}
+        )
+
+        scores = self.get_scores()
+
+        self.assertEqual(scores["F"]["degree"], 0)
+        self.assertEqual(scores["F"]["degree_centrality"], 0.0)
+        self.assertEqual(scores["F"]["betweenness_centrality"], 0.0)
+
+    def test_score_ranges(self):
+        for item in self.get_scores().values():
+            for metric in [
+                "degree_centrality",
+                "betweenness_centrality"
+            ]:
+                self.assertGreaterEqual(item[metric], 0)
+                self.assertLessEqual(item[metric], 1)
+
+    def test_empty_graph(self):
+        from backend.app.services.analytics import calculate_centrality
+
+        self.graph.clear()
+        self.assertEqual(calculate_centrality(self.graph), [])

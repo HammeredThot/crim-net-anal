@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
+import CentralityPanel from '../components/CentralityPanel.jsx'
 import EntityDetails from '../components/EntityDetails.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
@@ -247,6 +248,17 @@ export default function Network({ cases, initialCaseId }) {
                 <p>
                   Select All relationships to use shortest path analysis.
                 </p>
+              )}
+
+              {!relationshipType && (
+                <CentralityPanel
+                  key={caseId}
+                  caseId={caseId}
+                  onEntitySelect={(entityId) => {
+                    setPathResult(null)
+                    setSelectedEntityId(entityId)
+                  }}
+                />
               )}
 
               {graph.nodes.length > 0 ? (

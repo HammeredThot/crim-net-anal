@@ -1,4 +1,4 @@
-from backend.app.services.analytics import build_networkx_graph, find_shortest_path
+from backend.app.services.analytics import build_networkx_graph, find_shortest_path, calculate_centrality
 from backend.app.services.graph import retrieve_graph
 import re
 from pathlib import Path
@@ -361,6 +361,65 @@ def get_shortest_path(
         "source": source,
         "target": target,
         **result
+    }
+
+
+
+@app.get("/analytics/centrality")
+def get_centrality(
+    request: Request,
+    case_id: str,
+    metric: str = "degree",
+    limit: int = 10
+):
+    metrics = {
+        "degree": "degree_centrality",
+        "betweenness": "betweenness_centrality"
+    }
+
+    if metric not in metrics:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid centrality metric"
+        )
+
+    if not 1 <= limit <= 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Limit must be between 1 and 100"
+        )
+
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    graph = build_networkx_graph(graph_data)
+    results = calculate_centrality(graph)
+
+    ranked = sorted(
+        results,
+        key=lambda item: (-item[metrics[metric]], item["id"])
+    )
+
+    ranked = ranked[:limit]
+
+    for rank, item in enumerate(ranked, start=1):
+        item["rank"] = rank
+
+    return {
+        "case_id": case_id,
+        "metric": metric,
+        "total_entities": graph.number_of_nodes(),
+        "returned_entities": len(ranked),
+        "results": ranked
     }
 
 

@@ -88,3 +88,36 @@ def find_shortest_path(graph, source, target, directed=False):
         "edges": edges,
         "directed": directed
     }
+
+
+def calculate_centrality(graph):
+    simple_graph = nx.Graph()
+
+    simple_graph.add_nodes_from(graph.nodes())
+
+    simple_graph.add_edges_from(
+        (source, target)
+        for source, target in graph.edges()
+        if source != target
+    )
+
+    degree_scores = nx.degree_centrality(simple_graph)
+
+    betweenness_scores = nx.betweenness_centrality(
+        simple_graph,
+        normalized=True
+    )
+
+    results = []
+
+    for node_id, data in graph.nodes(data=True):
+        results.append({
+            "id": node_id,
+            "entity_type": data["entity_type"],
+            "properties": data["properties"],
+            "degree": simple_graph.degree(node_id),
+            "degree_centrality": degree_scores[node_id],
+            "betweenness_centrality": betweenness_scores[node_id]
+        })
+
+    return results
