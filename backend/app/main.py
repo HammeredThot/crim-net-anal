@@ -3,6 +3,7 @@ from backend.app.services.financial import filter_transactions, summarize_transa
 from backend.app.services.analytics import build_networkx_graph, find_shortest_path, calculate_centrality
 from backend.app.services.graph import retrieve_graph
 import re
+from threading import Lock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
@@ -613,80 +614,84 @@ def get_timeline(
     }
 
 
+upload_lock = Lock()
+
+
 @app.post("/upload", status_code=201)
 def upload_dataset(
     request: Request,
     case_id: str = Form(...),
     file: UploadFile = File(...)
 ):
-    if not re.fullmatch(r"case_[0-9]{3,9}", case_id):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid case ID format."
-        )
-
-    if not file.filename or not file.filename.lower().endswith(".zip"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only ZIP files are accepted."
-        )
-
-    driver = request.app.state.driver
-    database = request.app.state.database
-
-    records, _, _ = driver.execute_query(
-        """
-        MATCH (n {case_id: $case_id})
-        RETURN count(n) AS node_count
-        """,
-        case_id=case_id,
-        database_=database
-    )
-
-    if records[0]["node_count"] > 0:
-        raise HTTPException(
-            status_code=409,
-            detail="Case ID already exists."
-        )
-
-    with TemporaryDirectory() as temp_dir:
-
-        temp_path = Path(temp_dir)
-        zip_path = temp_path / "dataset.zip"
-        case_path = temp_path / case_id
-
-        content = file.file.read(MAX_UPLOAD_SIZE + 1)
-
-        if len(content) > MAX_UPLOAD_SIZE:
-            raise HTTPException(
-                status_code=413,
-                detail="Upload exceeds 10 MB limit."
-            )
-
-        zip_path.write_bytes(content)
-
-        try:
-            extract_dataset(zip_path, case_path)
-
-        except (ValueError, BadZipFile, OSError, RuntimeError) as error:
+    with upload_lock:
+        if not re.fullmatch(r"case_[0-9]{3,9}", case_id):
             raise HTTPException(
                 status_code=400,
-                detail="Invalid or unsafe ZIP dataset."
-            ) from error
-
-        result = import_case(case_path)
-
-        if not result["success"]:
-            raise HTTPException(
-                status_code=422,
-                detail=result["report"]
+                detail="Invalid case ID format."
             )
 
-        return {
-            "success": True,
-            "case_id": case_id,
-            "import_summary": result["import_summary"]
-        }
+        if not file.filename or not file.filename.lower().endswith(".zip"):
+            raise HTTPException(
+                status_code=400,
+                detail="Only ZIP files are accepted."
+            )
+
+        driver = request.app.state.driver
+        database = request.app.state.database
+
+        records, _, _ = driver.execute_query(
+            """
+            MATCH (n {case_id: $case_id})
+            RETURN count(n) AS node_count
+            """,
+            case_id=case_id,
+            database_=database
+        )
+
+        if records[0]["node_count"] > 0:
+            raise HTTPException(
+                status_code=409,
+                detail="Case ID already exists."
+            )
+
+        with TemporaryDirectory() as temp_dir:
+
+            temp_path = Path(temp_dir)
+            zip_path = temp_path / "dataset.zip"
+            case_path = temp_path / case_id
+
+            content = file.file.read(MAX_UPLOAD_SIZE + 1)
+
+            if len(content) > MAX_UPLOAD_SIZE:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Upload exceeds 10 MB limit."
+                )
+
+            zip_path.write_bytes(content)
+
+            try:
+                extract_dataset(zip_path, case_path)
+
+            except (ValueError, BadZipFile, OSError, RuntimeError) as error:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid or unsafe ZIP dataset."
+                ) from error
+
+            result = import_case(case_path)
+
+            if not result["success"]:
+                raise HTTPException(
+                    status_code=422,
+                    detail=result["report"]
+                )
+
+            return {
+                "success": True,
+                "case_id": case_id,
+                "import_summary": result["import_summary"]
+            }
 
 
 @app.get("/analytics/communities")
