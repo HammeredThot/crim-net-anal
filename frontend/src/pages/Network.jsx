@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
+import FinancialPanel from '../components/FinancialPanel.jsx'
+import FinancialChains from '../components/FinancialChains.jsx'
 import EntityDetails from '../components/EntityDetails.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
@@ -259,6 +261,22 @@ export default function Network({ cases, initialCaseId }) {
                     setSelectedEntityId(entityId)
                   }}
                 />
+              )}
+
+              {(!relationshipType || relationshipType === 'TRANSFERRED') && (
+                <>
+                  <FinancialPanel
+                    key={`financial-${caseId}`}
+                    caseId={caseId}
+                  />
+
+                  <FinancialChains
+                    key={`chains-${caseId}`}
+                    caseId={caseId}
+                    nodes={graph.nodes}
+                    onChainSelect={setPathResult}
+                  />
+                </>
               )}
 
               {graph.nodes.length > 0 ? (

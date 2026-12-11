@@ -110,3 +110,40 @@ export function getCentrality(caseId, metric = 'degree', limit = 10) {
 
   return request(`/analytics/centrality?${params.toString()}`)
 }
+
+
+export function getFinancialTransactions(caseId, filters = {}) {
+  const params = new URLSearchParams({
+    case_id: caseId
+  })
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== '' && value !== null && value !== undefined) {
+      params.set(key, String(value))
+    }
+  }
+
+  return request(`/analytics/transactions?${params.toString()}`)
+}
+
+
+export function getFinancialChains(
+  caseId,
+  source,
+  target,
+  options = {}
+) {
+  const params = new URLSearchParams({
+    case_id: caseId,
+    source,
+    target
+  })
+
+  for (const [key, value] of Object.entries(options)) {
+    if (value !== '' && value !== null && value !== undefined) {
+      params.set(key, String(value))
+    }
+  }
+
+  return request(`/analytics/financial-chains?${params.toString()}`)
+}

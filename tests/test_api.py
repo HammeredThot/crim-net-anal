@@ -463,6 +463,136 @@ class TestAPI(unittest.TestCase):
 
         self.assertEqual(response.status_code, 422)
 
+
+    def test_financial_transactions(self):
+        response = self.client.get(
+            "/analytics/transactions",
+            params={"case_id": "case_001"}
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["summary"]["total_transactions"], 75)
+        self.assertEqual(len(data["transactions"]), 75)
+
+    def test_financial_amount_filter(self):
+        response = self.client.get(
+            "/analytics/transactions",
+            params={
+                "case_id": "case_001",
+                "min_amount_minor": 10000000,
+                "currency": "INR"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+
+        transactions = response.json()["transactions"]
+        self.assertGreater(len(transactions), 0)
+
+        for transaction in transactions:
+            properties = transaction["properties"]
+            self.assertGreaterEqual(
+                properties["amount_minor"], 10000000
+            )
+            self.assertEqual(properties["currency"], "INR")
+
+    def test_financial_invalid_range(self):
+        response = self.client.get(
+            "/analytics/transactions",
+            params={
+                "case_id": "case_001",
+                "min_amount_minor": 1000,
+                "max_amount_minor": 500,
+                "currency": "INR"
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_financial_missing_currency(self):
+        response = self.client.get(
+            "/analytics/transactions",
+            params={
+                "case_id": "case_001",
+                "min_amount_minor": 1000
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_financial_invalid_case(self):
+        response = self.client.get(
+            "/analytics/transactions",
+            params={"case_id": "case_999"}
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_financial_chains(self):
+        response = self.client.get(
+            "/analytics/financial-chains",
+            params={
+                "case_id": "case_001",
+                "source": "ACC001",
+                "target": "ACC014",
+                "limit": 5,
+                "currency": "INR"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertGreater(data["total_chains"], 0)
+        self.assertLessEqual(data["total_chains"], 5)
+
+        for chain in data["chains"]:
+            self.assertEqual(chain["nodes"][0], "ACC001")
+            self.assertEqual(chain["nodes"][-1], "ACC014")
+            self.assertEqual(chain["currency"], "INR")
+            self.assertLessEqual(chain["path_length"], 4)
+
+    def test_financial_chain_invalid_source(self):
+        response = self.client.get(
+            "/analytics/financial-chains",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "ACC014"
+            }
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_financial_chain_invalid_target(self):
+        response = self.client.get(
+            "/analytics/financial-chains",
+            params={
+                "case_id": "case_001",
+                "source": "ACC001",
+                "target": "P001"
+            }
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_financial_chain_invalid_hops(self):
+        response = self.client.get(
+            "/analytics/financial-chains",
+            params={
+                "case_id": "case_001",
+                "source": "ACC001",
+                "target": "ACC014",
+                "max_hops": 7
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_financial_chain_same_account(self):
+        response = self.client.get(
+            "/analytics/financial-chains",
+            params={
+                "case_id": "case_001",
+                "source": "ACC001",
+                "target": "ACC001"
+            }
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_upload_invalid_case_id(self):
         response = self.client.post(
             "/upload",

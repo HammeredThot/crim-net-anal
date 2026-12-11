@@ -1,3 +1,4 @@
+from backend.app.services.financial import filter_transactions, summarize_transactions, find_transaction_chains
 from backend.app.services.analytics import build_networkx_graph, find_shortest_path, calculate_centrality
 from backend.app.services.graph import retrieve_graph
 import re
@@ -420,6 +421,128 @@ def get_centrality(
         "total_entities": graph.number_of_nodes(),
         "returned_entities": len(ranked),
         "results": ranked
+    }
+
+
+
+@app.get("/analytics/transactions")
+def get_financial_transactions(
+    request: Request,
+    case_id: str,
+    min_amount_minor: int | None = None,
+    max_amount_minor: int | None = None,
+    currency: str | None = None
+):
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id,
+        "TRANSFERRED"
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    try:
+        transactions = filter_transactions(
+            graph_data,
+            min_amount_minor=min_amount_minor,
+            max_amount_minor=max_amount_minor,
+            currency=currency
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        ) from exc
+
+    return {
+        "case_id": case_id,
+        "filters": {
+            "min_amount_minor": min_amount_minor,
+            "max_amount_minor": max_amount_minor,
+            "currency": currency
+        },
+        "summary": summarize_transactions(transactions),
+        "transactions": transactions
+    }
+
+
+
+@app.get("/analytics/financial-chains")
+def get_financial_chains(
+    request: Request,
+    case_id: str,
+    source: str,
+    target: str,
+    max_hops: int = 4,
+    limit: int = 20,
+    currency: str | None = None,
+    min_amount_minor: int | None = None
+):
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id,
+        "TRANSFERRED"
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    accounts = {
+        node["id"]
+        for node in graph_data["nodes"]
+        if node["entity_type"] == "BankAccount"
+    }
+
+    if source not in accounts:
+        raise HTTPException(
+            status_code=404,
+            detail="Source bank account not found"
+        )
+
+    if target not in accounts:
+        raise HTTPException(
+            status_code=404,
+            detail="Target bank account not found"
+        )
+
+    try:
+        transactions = filter_transactions(
+            graph_data,
+            min_amount_minor=min_amount_minor,
+            currency=currency
+        )
+
+        chains = find_transaction_chains(
+            transactions,
+            source,
+            target,
+            max_hops=max_hops,
+            limit=limit
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        ) from exc
+
+    return {
+        "case_id": case_id,
+        "source": source,
+        "target": target,
+        "max_hops": max_hops,
+        "limit": limit,
+        "total_chains": len(chains),
+        "chains": chains
     }
 
 
