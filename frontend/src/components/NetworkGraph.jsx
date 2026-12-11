@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import cytoscape from 'cytoscape'
 
 const entityStyles = {
@@ -22,7 +22,12 @@ function getNodeLabel(node) {
   )
 }
 
-export default function NetworkGraph({ graph, onNodeSelect, selectedEntityId }) {
+export default function NetworkGraph({
+  graph,
+  onNodeSelect,
+  selectedEntityId,
+  pathResult
+}) {
   const containerRef = useRef(null)
   const cyRef = useRef(null)
   const originalPositions = useRef(new Map())
@@ -126,6 +131,26 @@ export default function NetworkGraph({ graph, onNodeSelect, selectedEntityId }) 
             'text-background-padding': '2px',
             'min-zoomed-font-size': 7
           }
+        },
+
+        {
+          selector: 'node.path-node',
+          style: {
+            'border-width': 4,
+            'border-color': '#22d3ee',
+            'opacity': 1
+          }
+        },
+
+        {
+          selector: 'edge.path-edge',
+          style: {
+            'width': 4,
+            'line-color': '#22d3ee',
+            'target-arrow-color': '#22d3ee',
+            'color': '#22d3ee',
+            'opacity': 1
+          }
         }
       ],
 
@@ -170,7 +195,40 @@ export default function NetworkGraph({ graph, onNodeSelect, selectedEntityId }) 
     if (!cy) return
 
     cy.nodes().unselect()
-    cy.elements().removeClass('dimmed highlighted')
+    cy.elements().removeClass(
+      'dimmed highlighted path-node path-edge'
+    )
+
+    if (pathResult?.found) {
+      const nodeIds = new Set(pathResult.nodes)
+
+      const edgeIds = new Set(
+        pathResult.edges.map((edge) => `edge-${edge.id}`)
+      )
+
+      const pathNodes = cy.nodes().filter(
+        (node) => nodeIds.has(node.id())
+      )
+
+      const pathEdges = cy.edges().filter(
+        (edge) => edgeIds.has(edge.id())
+      )
+
+      const pathElements = pathNodes.union(pathEdges)
+
+      cy.elements()
+        .difference(pathElements)
+        .addClass('dimmed')
+
+      pathNodes.addClass('path-node')
+      pathEdges.addClass('path-edge')
+
+      if (pathElements.length > 0) {
+        cy.fit(pathElements, 80)
+      }
+
+      return
+    }
 
     if (selectedEntityId) {
       const node = cy.getElementById(selectedEntityId)
@@ -193,7 +251,7 @@ export default function NetworkGraph({ graph, onNodeSelect, selectedEntityId }) 
         })
       }
     }
-  }, [selectedEntityId, graph])
+  }, [selectedEntityId, graph, pathResult])
 
   function zoomGraph(factor) {
     const cy = cyRef.current

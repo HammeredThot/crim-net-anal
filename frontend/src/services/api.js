@@ -83,3 +83,20 @@ export function getGraph(caseId, relationshipType = '') {
 
   return request(`/graph?${params.toString()}`)
 }
+
+
+export function getShortestPath(
+  caseId,
+  source,
+  target,
+  directed = false
+) {
+  const params = new URLSearchParams({
+    case_id: caseId,
+    source,
+    target,
+    directed: String(directed)
+  })
+
+  return request(`/path?${params.toString()}`)
+}

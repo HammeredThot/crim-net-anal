@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 
 from fastapi.testclient import TestClient
 from backend.app.main import app
@@ -211,6 +211,144 @@ class TestAPI(unittest.TestCase):
         for edge in data["edges"]:
             self.assertIn(edge["source"], node_ids)
             self.assertIn(edge["target"], node_ids)
+
+
+    def test_shortest_path(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "P002"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertTrue(data["found"])
+        self.assertEqual(data["path_length"], 1)
+        self.assertEqual(data["nodes"], ["P001", "P002"])
+        self.assertFalse(data["directed"])
+
+        edge_ids = {edge["id"] for edge in data["edges"]}
+        self.assertIn("M001", edge_ids)
+
+    def test_shortest_path_directed(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "P002",
+                "directed": True
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["directed"])
+        self.assertTrue(response.json()["found"])
+        self.assertEqual(response.json()["path_length"], 1)
+
+    def test_shortest_path_same_entity(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "P001"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        data = response.json()
+
+        self.assertTrue(data["found"])
+        self.assertEqual(data["path_length"], 0)
+        self.assertEqual(data["nodes"], ["P001"])
+        self.assertEqual(data["edges"], [])
+
+    def test_shortest_path_invalid_case(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_999999999",
+                "source": "P001",
+                "target": "P002"
+            }
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.json()["detail"],
+            "Case not found"
+        )
+
+    def test_shortest_path_invalid_source(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "INVALID",
+                "target": "P002"
+            }
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_shortest_path_invalid_target(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "INVALID"
+            }
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_shortest_path_missing_parameter(self):
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001"
+            }
+        )
+
+        self.assertEqual(response.status_code, 422)
+
+    def test_shortest_path_timestamp_serialization(self):
+        from datetime import datetime
+
+        response = self.client.get(
+            "/path",
+            params={
+                "case_id": "case_001",
+                "source": "P001",
+                "target": "P002"
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        edge = next(
+            edge for edge in response.json()["edges"]
+            if edge["id"] == "M001"
+        )
+
+        timestamp = edge["properties"]["timestamp"]
+
+        self.assertIsInstance(timestamp, str)
+
+        parsed = datetime.fromisoformat(timestamp)
+
+        self.assertEqual(parsed.year, 2026)
+        self.assertIsNotNone(parsed.utcoffset())
+
 
     def test_upload_invalid_case_id(self):
         response = self.client.post(

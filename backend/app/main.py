@@ -1,4 +1,6 @@
-﻿import re
+from backend.app.services.analytics import build_networkx_graph, find_shortest_path
+from backend.app.services.graph import retrieve_graph
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
@@ -305,62 +307,62 @@ def get_graph(
     case_id: str,
     relationship_type: str | None = None
 ):
-    driver = request.app.state.driver
-    database = request.app.state.database
-
-    node_records, _, _ = driver.execute_query(
-        """
-        MATCH (n {case_id: $case_id})
-
-        RETURN n.id AS id,
-               labels(n)[0] AS entity_type,
-               properties(n) AS properties
-
-        ORDER BY id
-        """,
-        case_id=case_id,
-        database_=database
+    graph = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id,
+        relationship_type
     )
 
-    if not node_records:
+    if graph is None:
         raise HTTPException(
             status_code=404,
             detail="Case not found"
         )
 
-    edge_records, _, _ = driver.execute_query(
-        """
-        MATCH (a)-[r]->(b)
+    return graph
 
-        WHERE a.case_id = $case_id
-                AND b.case_id = $case_id
-                AND r.case_id = $case_id
-                AND ($relationship_type IS NULL
-                    OR type(r) = $relationship_type)
 
-        RETURN r.id AS id,
-               a.id AS source,
-               b.id AS target,
-               type(r) AS relationship_type,
-               properties(r) AS properties
 
-        ORDER BY id
-        """,
-        case_id=case_id,
-        relationship_type=relationship_type,
-        database_=database
+@app.get("/path")
+def get_shortest_path(
+    request: Request,
+    case_id: str,
+    source: str,
+    target: str,
+    directed: bool = False
+):
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id
     )
 
-    nodes = [record.data() for record in node_records]
-    edges = [record.data() for record in edge_records]
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    graph = build_networkx_graph(graph_data)
+
+    try:
+        result = find_shortest_path(
+            graph, source, target, directed
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc)
+        ) from exc
 
     return {
         "case_id": case_id,
-        "total_nodes": len(nodes),
-        "total_edges": len(edges),
-        "nodes": nodes,
-        "edges": edges
+        "source": source,
+        "target": target,
+        **result
     }
+
 
 @app.post("/upload", status_code=201)
 def upload_dataset(

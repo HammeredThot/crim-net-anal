@@ -1,5 +1,6 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
+import PathFinder from '../components/PathFinder.jsx'
 import EntityDetails from '../components/EntityDetails.jsx'
 import LoadingSpinner from '../components/LoadingSpinner.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
@@ -23,6 +24,7 @@ export default function Network({ cases, initialCaseId }) {
       : cases[0]?.case_id || ''
   )
   const [graph, setGraph] = useState(null)
+  const [pathResult, setPathResult] = useState(null)
   const [search, setSearch] = useState('')
   const [relationshipType, setRelationshipType] = useState('')
   const [selectedEntityId, setSelectedEntityId] = useState(null)
@@ -52,6 +54,7 @@ export default function Network({ cases, initialCaseId }) {
   }, [caseId, relationshipType, retry])
 
   function handleCaseChange(event) {
+    setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
     setGraph(null)
@@ -61,6 +64,7 @@ export default function Network({ cases, initialCaseId }) {
   }
 
   function handleRelationshipChange(event) {
+    setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
     setGraph(null)
@@ -232,6 +236,19 @@ export default function Network({ cases, initialCaseId }) {
                 )}
               </div>
 
+              {!relationshipType ? (
+                <PathFinder
+                  key={caseId}
+                  caseId={caseId}
+                  nodes={graph.nodes}
+                  onPathChange={setPathResult}
+                />
+              ) : (
+                <p>
+                  Select All relationships to use shortest path analysis.
+                </p>
+              )}
+
               {graph.nodes.length > 0 ? (
                 <div style={{
                   display: 'flex',
@@ -246,6 +263,7 @@ export default function Network({ cases, initialCaseId }) {
                     <NetworkGraph
                       key={caseId}
                       graph={graph}
+                      pathResult={pathResult}
                       selectedEntityId={selectedEntityId}
                       onNodeSelect={setSelectedEntityId}
                     />
