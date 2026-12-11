@@ -181,3 +181,20 @@ export function getAnomalies(caseId, threshold = 2.5) {
 
   return request(`/analytics/anomalies?${params.toString()}`)
 }
+
+
+export async function extractInformation(text) {
+  const response = await fetch(`${API_BASE_URL}/nlp/extract`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ text })
+  })
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`)
+  }
+
+  return response.json()
+}

@@ -1,10 +1,11 @@
-function Sidebar({ activePage, onNavigate }) {
+﻿function Sidebar({ activePage, onNavigate }) {
   const pages = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'cases', label: 'Cases' },
     { id: 'search', label: 'Search Entities' },
     { id: 'network', label: 'Network Graph' },
-    { id: 'upload', label: 'Upload Dataset' }
+    { id: 'upload', label: 'Upload Dataset' },
+    { id: 'nlp', label: 'NLP Extraction' }
   ]
 
   return (

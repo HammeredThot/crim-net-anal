@@ -571,3 +571,46 @@ graph filtering is active because they analyze the full case.
 All analytical features operate on synthetic case data and
 are intended for exploratory decision support only.
 
+
+## Advanced AI and NLP Features
+
+### Community Detection
+- Louvain community detection using NetworkX.
+- Community membership, size and modularity.
+- Interactive community highlighting.
+- Communities represent structural groupings, not criminal associations.
+
+### Anomaly Detection
+- Statistical anomaly detection using Z-scores.
+- Entity degree anomalies.
+- Communication frequency anomalies.
+- Transaction frequency and amount anomalies.
+- Configurable detection threshold.
+- Interactive anomaly highlighting.
+- Statistical deviations do not establish criminal activity.
+
+### NLP Information Extraction
+- Named entity recognition using spaCy.
+- English language model: en_core_web_sm.
+- Rule-based relationship extraction.
+- Source evidence for extracted relationships.
+- Dedicated frontend extraction page.
+- Maximum input length of 20,000 characters.
+- Extracted information remains unverified.
+- No automatic insertion into Neo4j.
+
+### Additional API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /analytics/communities | Community detection |
+| GET | /analytics/anomalies | Statistical anomaly detection |
+| POST | /nlp/extract | Extract entities and relationships |
+
+### Limitations
+
+- NLP extraction may miss or incorrectly identify information.
+- Rule-based extraction has limited contextual understanding.
+- Anomaly detection identifies statistical deviations, not criminal intent.
+- All features are intended for decision support using synthetic data.
+- Human review is required.

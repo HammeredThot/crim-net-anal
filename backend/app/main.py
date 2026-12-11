@@ -751,3 +751,24 @@ def get_anomalies(
         "case_id": case_id,
         **result
     }
+
+
+from pydantic import BaseModel, Field
+
+
+class NLPRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+
+
+@app.post("/nlp/extract")
+def extract_information(payload: NLPRequest):
+    from backend.app.services.nlp import analyze_text
+
+    try:
+        return analyze_text(payload.text)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )

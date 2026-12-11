@@ -9,6 +9,7 @@ import CaseDetails from './pages/CaseDetails.jsx'
 import EntitySearch from './pages/EntitySearch.jsx'
 import Upload from './pages/Upload.jsx'
 import Network from './pages/Network.jsx'
+import NLP from './pages/NLP.jsx'
 import { getCases } from './services/api.js'
 import './App.css'
 
@@ -132,6 +133,9 @@ function App() {
           initialCaseId={selectedCase}
         />
 
+      case 'nlp':
+        return <NLP />
+
       case 'upload':
         return <Upload
           onUploadSuccess={loadCases}
@@ -162,6 +166,7 @@ function App() {
 }
 
 export default App
+
 
 
 

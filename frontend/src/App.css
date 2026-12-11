@@ -806,3 +806,111 @@
 .anomaly-panel .error-message {
   color: #f87171;
 }
+
+/* NLP Information Extraction */
+
+.nlp-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.nlp-page textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  margin-top: 16px;
+  background: #111827;
+  color: #e5e7eb;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.nlp-page textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.nlp-page > button {
+  padding: 12px 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nlp-page > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nlp-results {
+  margin-top: 24px;
+  padding: 20px;
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 10px;
+}
+
+.nlp-results h2 {
+  color: #38bdf8;
+  margin-top: 24px;
+}
+
+.nlp-entities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.nlp-entity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+}
+
+.nlp-entity span {
+  color: #93c5fd;
+  font-size: 13px;
+}
+
+.nlp-relationship {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.nlp-relationship h3 {
+  color: #e5e7eb;
+}
+
+.nlp-unverified {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #422006;
+  color: #fbbf24;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.nlp-disclaimer {
+  margin-top: 20px;
+  padding: 14px;
+  background: #292524;
+  border-left: 3px solid #f59e0b;
+  color: #fcd34d;
+}
+
+.nlp-error {
+  color: #f87171;
+}
