@@ -570,6 +570,7 @@
     width: 100%;
     min-width: 0;
     height: auto;
+    min-height: 0;
     position: static;
     box-sizing: border-box;
   }
@@ -602,7 +603,7 @@
   }
 
   .stats-grid,
-  .case-grid,
+  .cases-grid,
   .entity-results {
     grid-template-columns: minmax(0, 1fr);
   }

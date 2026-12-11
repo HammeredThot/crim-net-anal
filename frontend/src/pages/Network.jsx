@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
@@ -261,6 +261,7 @@ export default function Network({ cases, initialCaseId }) {
                         onClick={() => {
                           setSelectedAnomaly(null)
                           setCommunityNodeIds([])
+                          setPathResult(null)
                           setSelectedEntityId(node.id)
                           setSearch('')
                         }}
@@ -300,6 +301,7 @@ export default function Network({ cases, initialCaseId }) {
                   onPathChange={(result) => {
                     setSelectedAnomaly(null)
                     setCommunityNodeIds([])
+                    if (result?.found) setSelectedEntityId(null)
                     setPathResult(result)
                   }}
                 />
@@ -367,6 +369,7 @@ export default function Network({ cases, initialCaseId }) {
                     onChainSelect={(result) => {
                       setSelectedAnomaly(null)
                       setCommunityNodeIds([])
+                      if (result?.found) setSelectedEntityId(null)
                       setPathResult(result)
                     }}
                   />
@@ -412,6 +415,7 @@ export default function Network({ cases, initialCaseId }) {
                       communityNodeIds={communityNodeIds}
                       selectedEntityId={selectedEntityId}
                       onNodeSelect={(entityId) => {
+                        if (entityId) setPathResult(null)
                         setSelectedAnomaly(null)
                         setCommunityNodeIds([])
                         setSelectedEntityId(entityId)

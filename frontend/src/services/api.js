@@ -1,13 +1,34 @@
-﻿const API_BASE_URL = 'http://127.0.0.1:8000'
+const API_BASE_URL = 'http://127.0.0.1:8000'
 
-async function request(endpoint) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`)
+async function request(endpoint, options = {}) {
+  let response
 
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`)
+  try {
+    response = await fetch(
+      `${API_BASE_URL}${endpoint}`,
+      options
+    )
+  } catch {
+    throw new Error(
+      'Unable to connect to the backend server. Please check whether it is running.'
+    )
   }
 
-  return response.json()
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data?.detail === 'string' && response.status < 500
+        ? data.detail
+        : `Request failed: HTTP ${response.status}`
+    )
+  }
+
+  if (data === null) {
+    throw new Error('Invalid response received from the server.')
+  }
+
+  return data
 }
 
 export function getCases() {
@@ -56,22 +77,10 @@ export async function uploadDataset(caseId, file) {
   formData.append('case_id', caseId)
   formData.append('file', file)
 
-  const response = await fetch(`${API_BASE_URL}/upload`, {
+  return request('/upload', {
     method: 'POST',
     body: formData
   })
-
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      typeof data.detail === 'string'
-        ? data.detail
-        : `Upload failed: HTTP ${response.status}`
-    )
-  }
-
-  return data
 }
 
 export function getGraph(caseId, relationshipType = '') {
@@ -184,17 +193,11 @@ export function getAnomalies(caseId, threshold = 2.5) {
 
 
 export async function extractInformation(text) {
-  const response = await fetch(`${API_BASE_URL}/nlp/extract`, {
+  return request('/nlp/extract', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ text })
   })
-
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`)
-  }
-
-  return response.json()
 }

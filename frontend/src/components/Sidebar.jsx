@@ -1,4 +1,4 @@
-﻿function Sidebar({ activePage, onNavigate }) {
+function Sidebar({ activePage, onNavigate }) {
   const pages = [
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'cases', label: 'Cases' },
@@ -19,6 +19,8 @@
             className={`nav-item ${
               activePage === page.id ? 'active' : ''
             }`}
+            type="button"
+            aria-current={activePage === page.id ? 'page' : undefined}
             onClick={() => onNavigate(page.id)}
           >
             {page.label}
