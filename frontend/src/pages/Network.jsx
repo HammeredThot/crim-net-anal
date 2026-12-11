@@ -3,6 +3,7 @@ import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
 import CommunityPanel from '../components/CommunityPanel.jsx'
+import AnomalyPanel from '../components/AnomalyPanel.jsx'
 import FinancialPanel from '../components/FinancialPanel.jsx'
 import FinancialChains from '../components/FinancialChains.jsx'
 import TimelinePanel from '../components/TimelinePanel.jsx'
@@ -63,6 +64,7 @@ export default function Network({ cases, initialCaseId }) {
   const [graph, setGraph] = useState(null)
   const [pathResult, setPathResult] = useState(null)
   const [communityNodeIds, setCommunityNodeIds] = useState([])
+  const [selectedAnomaly, setSelectedAnomaly] = useState(null)
   const [timelineEvents, setTimelineEvents] = useState(null)
   const [search, setSearch] = useState('')
   const [relationshipType, setRelationshipType] = useState('')
@@ -94,6 +96,7 @@ export default function Network({ cases, initialCaseId }) {
 
   function handleCaseChange(event) {
     setTimelineEvents(null)
+    setSelectedAnomaly(null)
     setCommunityNodeIds([])
     setPathResult(null)
     setSearch('')
@@ -106,6 +109,7 @@ export default function Network({ cases, initialCaseId }) {
 
   function handleRelationshipChange(event) {
     setTimelineEvents(null)
+    setSelectedAnomaly(null)
     setCommunityNodeIds([])
     setPathResult(null)
     setSearch('')
@@ -255,6 +259,7 @@ export default function Network({ cases, initialCaseId }) {
                         key={node.id}
                         type="button"
                         onClick={() => {
+                          setSelectedAnomaly(null)
                           setCommunityNodeIds([])
                           setSelectedEntityId(node.id)
                           setSearch('')
@@ -293,6 +298,7 @@ export default function Network({ cases, initialCaseId }) {
                   caseId={caseId}
                   nodes={graph.nodes}
                   onPathChange={(result) => {
+                    setSelectedAnomaly(null)
                     setCommunityNodeIds([])
                     setPathResult(result)
                   }}
@@ -309,6 +315,7 @@ export default function Network({ cases, initialCaseId }) {
                   caseId={caseId}
                   onEntitySelect={(entityId) => {
                     setPathResult(null)
+                    setSelectedAnomaly(null)
                     setCommunityNodeIds([])
                     setSelectedEntityId(entityId)
                   }}
@@ -323,7 +330,25 @@ export default function Network({ cases, initialCaseId }) {
                   onCommunitySelect={(nodeIds) => {
                     setPathResult(null)
                     setSelectedEntityId(null)
+                    setSelectedAnomaly(null)
                     setCommunityNodeIds(nodeIds)
+                  }}
+                />
+              )}
+
+              {!relationshipType && !timelineActive && (
+                <AnomalyPanel
+                  key={`anomaly-${caseId}`}
+                  caseId={caseId}
+                  selectedAnomaly={selectedAnomaly}
+                  onAnomalySelect={(anomaly) => {
+                    if (anomaly) {
+                      setPathResult(null)
+                      setCommunityNodeIds([])
+                      setSelectedEntityId(null)
+                    }
+
+                    setSelectedAnomaly(anomaly)
                   }}
                 />
               )}
@@ -340,6 +365,7 @@ export default function Network({ cases, initialCaseId }) {
                     caseId={caseId}
                     nodes={graph.nodes}
                     onChainSelect={(result) => {
+                      setSelectedAnomaly(null)
                       setCommunityNodeIds([])
                       setPathResult(result)
                     }}
@@ -352,6 +378,7 @@ export default function Network({ cases, initialCaseId }) {
                 caseId={caseId}
                 onTimelineApply={(events) => {
                   setTimelineEvents(events)
+                  setSelectedAnomaly(null)
                   setCommunityNodeIds([])
                   setSearch('')
                   setPathResult(null)
@@ -381,9 +408,11 @@ export default function Network({ cases, initialCaseId }) {
                       key={caseId}
                       graph={visibleGraph}
                       pathResult={pathResult}
+                      selectedAnomaly={selectedAnomaly}
                       communityNodeIds={communityNodeIds}
                       selectedEntityId={selectedEntityId}
                       onNodeSelect={(entityId) => {
+                        setSelectedAnomaly(null)
                         setCommunityNodeIds([])
                         setSelectedEntityId(entityId)
                       }}
@@ -420,6 +449,8 @@ export default function Network({ cases, initialCaseId }) {
     </section>
   )
 }
+
+
 
 
 

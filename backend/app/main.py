@@ -715,3 +715,39 @@ def get_communities(
         "case_id": case_id,
         **result
     }
+
+
+@app.get("/analytics/anomalies")
+def get_anomalies(
+    request: Request,
+    case_id: str,
+    threshold: float = 2.5
+):
+    from math import isfinite
+    from backend.app.services.anomaly import detect_anomalies
+
+    if not isfinite(threshold) or threshold <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Threshold must be positive and finite"
+        )
+
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    graph = build_networkx_graph(graph_data)
+    result = detect_anomalies(graph, threshold)
+
+    return {
+        "case_id": case_id,
+        **result
+    }

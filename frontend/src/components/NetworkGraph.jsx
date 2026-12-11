@@ -27,7 +27,8 @@ export default function NetworkGraph({
   onNodeSelect,
   selectedEntityId,
   pathResult,
-  communityNodeIds = []
+  communityNodeIds = [],
+  selectedAnomaly = null
 }) {
   const containerRef = useRef(null)
   const cyRef = useRef(null)
@@ -154,6 +155,26 @@ export default function NetworkGraph({
         },
 
         {
+          selector: 'node.anomaly-node',
+          style: {
+            'border-width': 5,
+            'border-color': '#fb923c',
+            'opacity': 1
+          }
+        },
+
+        {
+          selector: 'edge.anomaly-edge',
+          style: {
+            'width': 4,
+            'line-color': '#fb923c',
+            'target-arrow-color': '#fb923c',
+            'color': '#fb923c',
+            'opacity': 1
+          }
+        },
+
+        {
           selector: 'node.path-node',
           style: {
             'border-width': 4,
@@ -216,7 +237,7 @@ export default function NetworkGraph({
 
     cy.nodes().unselect()
     cy.elements().removeClass(
-      'dimmed highlighted path-node path-edge community-node community-edge'
+      'dimmed highlighted path-node path-edge community-node community-edge anomaly-node anomaly-edge'
     )
 
     if (pathResult?.found) {
@@ -280,6 +301,39 @@ export default function NetworkGraph({
       return
     }
 
+    if (selectedAnomaly) {
+      let anomalyNodes
+      let anomalyEdges = cy.collection()
+
+      if (selectedAnomaly.anomaly_type === 'transaction_amount') {
+        anomalyEdges = cy.getElementById(
+          `edge-${selectedAnomaly.id}`
+        )
+
+        anomalyNodes = anomalyEdges.connectedNodes()
+      } else {
+        anomalyNodes = cy.getElementById(
+          selectedAnomaly.id
+        )
+      }
+
+      const anomalyElements =
+        anomalyNodes.union(anomalyEdges)
+
+      if (anomalyElements.length > 0) {
+        cy.elements()
+          .difference(anomalyElements)
+          .addClass('dimmed')
+
+        anomalyNodes.addClass('anomaly-node')
+        anomalyEdges.addClass('anomaly-edge')
+
+        cy.fit(anomalyElements, 100)
+      }
+
+      return
+    }
+
     if (selectedEntityId) {
       const node = cy.getElementById(selectedEntityId)
 
@@ -301,7 +355,7 @@ export default function NetworkGraph({
         })
       }
     }
-  }, [selectedEntityId, graph, pathResult, communityNodeIds])
+  }, [selectedEntityId, graph, pathResult, communityNodeIds, selectedAnomaly, onNodeSelect])
 
   function zoomGraph(factor) {
     const cy = cyRef.current
@@ -412,6 +466,8 @@ export default function NetworkGraph({
     </>
   )
 }
+
+
 
 
 

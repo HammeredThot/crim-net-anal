@@ -712,3 +712,97 @@
 .community-panel [role="alert"] {
   color: #f87171;
 }
+
+/* Anomaly Detection Panel */
+
+.anomaly-panel {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.anomaly-panel h3 {
+  color: #fb923c;
+  margin-top: 0;
+}
+
+.anomaly-panel .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.anomaly-panel input {
+  width: 120px;
+  padding: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+}
+
+.anomaly-panel small {
+  display: block;
+  color: #94a3b8;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+
+.anomaly-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.anomaly-stats .stat-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.anomaly-stats h2 {
+  color: #fb923c;
+}
+
+.anomaly-item {
+  background: #0f172a;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+}
+
+.anomaly-item.selected {
+  border: 2px solid #fb923c;
+}
+
+.anomaly-item button {
+  width: 100%;
+  padding: 10px;
+  background: #334155;
+  color: #fdba74;
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.anomaly-item button:hover {
+  background: #475569;
+}
+
+.anomaly-item p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.anomaly-panel .error-message {
+  color: #f87171;
+}

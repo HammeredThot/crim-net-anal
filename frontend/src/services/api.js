@@ -171,3 +171,13 @@ export function getCommunities(caseId) {
 
   return request(`/analytics/communities?${params.toString()}`)
 }
+
+
+export function getAnomalies(caseId, threshold = 2.5) {
+  const params = new URLSearchParams({
+    case_id: caseId,
+    threshold: String(threshold)
+  })
+
+  return request(`/analytics/anomalies?${params.toString()}`)
+}
