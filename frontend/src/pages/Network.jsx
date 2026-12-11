@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
@@ -125,6 +125,13 @@ export default function Network({ cases, initialCaseId }) {
     setLoading(true)
     setRetry((value) => value + 1)
   }
+
+  const handleNodeSelect = useCallback((entityId) => {
+    if (entityId) setPathResult(null)
+    setSelectedAnomaly(null)
+    setCommunityNodeIds([])
+    setSelectedEntityId(entityId)
+  }, [])
 
   const visibleGraph = useMemo(
     () => graph ? getTimelineGraph(graph, timelineEvents) : null,
@@ -414,12 +421,7 @@ export default function Network({ cases, initialCaseId }) {
                       selectedAnomaly={selectedAnomaly}
                       communityNodeIds={communityNodeIds}
                       selectedEntityId={selectedEntityId}
-                      onNodeSelect={(entityId) => {
-                        if (entityId) setPathResult(null)
-                        setSelectedAnomaly(null)
-                        setCommunityNodeIds([])
-                        setSelectedEntityId(entityId)
-                      }}
+                      onNodeSelect={handleNodeSelect}
                     />
                   </div>
 

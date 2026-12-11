@@ -1,4 +1,4 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 
 import spacy
 
@@ -26,8 +26,10 @@ def extract_entities(text):
         raise ValueError("Text must not be empty")
 
     nlp = get_nlp_model()
-    doc = nlp(text)
+    return _extract_entities(nlp(text))
 
+
+def _extract_entities(doc):
     entities = []
 
     for entity in doc.ents:
@@ -62,8 +64,10 @@ def extract_relationships(text):
         raise ValueError("Text must not be empty")
 
     nlp = get_nlp_model()
-    doc = nlp(text)
+    return _extract_relationships(nlp(text))
 
+
+def _extract_relationships(doc):
     relationships = []
 
     supported_labels = {"PERSON", "ORG", "GPE", "LOC", "FAC"}
@@ -104,8 +108,9 @@ def analyze_text(text):
     if len(text) > 20000:
         raise ValueError("Text must not exceed 20000 characters")
 
-    entities = extract_entities(text)
-    relationships = extract_relationships(text)
+    doc = get_nlp_model()(text)
+    entities = _extract_entities(doc)
+    relationships = _extract_relationships(doc)
 
     entity_counts = {}
 

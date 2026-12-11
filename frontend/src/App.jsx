@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import Header from './components/Header.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import LoadingSpinner from './components/LoadingSpinner.jsx'
@@ -8,10 +8,12 @@ import Cases from './pages/Cases.jsx'
 import CaseDetails from './pages/CaseDetails.jsx'
 import EntitySearch from './pages/EntitySearch.jsx'
 import Upload from './pages/Upload.jsx'
-import Network from './pages/Network.jsx'
+
 import NLP from './pages/NLP.jsx'
 import { getCases } from './services/api.js'
 import './App.css'
+
+const Network = lazy(() => import('./pages/Network.jsx'))
 
 function App() {
   const [activePage, setActivePage] = useState('dashboard')
@@ -158,7 +160,9 @@ function App() {
         <Header />
 
         <main className="page-content">
-          {renderPage()}
+          <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
+            {renderPage()}
+          </Suspense>
         </main>
       </div>
     </div>

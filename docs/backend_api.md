@@ -52,6 +52,14 @@ python -m uvicorn backend.app.main:app --reload
 | GET | `/entities/{entity_id}/connections` | Retrieve entity connections |
 | GET | `/graph` | Retrieve graph nodes and edges |
 | POST | `/upload` | Upload and import a dataset |
+| GET | `/path` | Shortest path analysis |
+| GET | `/analytics/centrality` | Centrality analysis |
+| GET | `/analytics/transactions` | Financial transaction analysis |
+| GET | `/analytics/financial-chains` | Financial chain detection |
+| GET | `/timeline` | Timeline analysis |
+| GET | `/analytics/communities` | Louvain community detection |
+| GET | `/analytics/anomalies` | Statistical anomaly detection |
+| POST | `/nlp/extract` | NLP information extraction |
 
 ## 5. Query Parameters
 
@@ -131,6 +139,8 @@ The backend permits requests from the following local frontend origins:
 
 - http://localhost:5173
 - http://127.0.0.1:5173
+- http://localhost:4173
+- http://127.0.0.1:4173
 
 Supported cross-origin HTTP methods are GET and POST.
 
@@ -160,17 +170,42 @@ Neo4j must be running when database integration tests are enabled.
 
 ## 12. Current Limitations
 
-- Designed for local MVP development.
+- Designed for local academic use.
 - Synthetic or anonymized datasets only.
 - No authentication or authorization implemented.
 - No production-level HTTP request-body enforcement.
-- Concurrent uploads are not fully protected against duplicate case creation.
+- Concurrent uploads are serialized within a single backend process. Multi-process protection is not implemented.
 - Fixed dataset schema.
 - Comprehensive production security auditing is pending.
-- Advanced graph analytics endpoints will be implemented in subsequent development phases.
+- No audit logging or production-scale performance verification.
 
 ## 13. Ethical Usage
 
 The system is intended for educational purposes and investigation decision support.
 
 Graph relationships and analytical results do not establish criminal guilt. The system must not be used to make autonomous accusations or determine criminal responsibility.
+
+## 14. Advanced Analytics and NLP
+
+Network analytics operate on the selected investigation case.
+
+- Shortest paths support directed and undirected exploration.
+- Centrality analysis includes degree and betweenness centrality.
+- Financial analysis supports transaction filtering and chronological same-currency chains.
+- Timeline analysis supports temporal and relationship filtering.
+- Community detection uses the Louvain algorithm.
+- Anomaly detection uses configurable Z-score thresholds.
+- NLP uses spaCy named entity recognition and rule-based relationship extraction.
+
+The NLP endpoint accepts JSON containing a text field, with a maximum length of 20,000 characters.
+
+NLP results are unverified and are not automatically inserted into Neo4j.
+
+For complete endpoint parameters and response schemas, consult the live Swagger documentation at http://127.0.0.1:8000/docs.
+
+## 15. Final Verification
+
+- All 248 backend tests passed with database integration enabled.
+- Frontend lint and production build passed.
+- Python dependency consistency check passed.
+- NLP processing reuses a single spaCy document per analysis.

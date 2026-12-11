@@ -4,15 +4,15 @@
 ## AI-Powered Criminal Network Analysis System
 
 - Version: 1.0
-- Phase: 2 - Graph Theory and Data Modeling
-- Status: Initial design
+- Phase: 10 - Final Documentation
+- Status: Implemented
 - Database: Neo4j
 - Graph analytics library: NetworkX
 - Data source: Synthetic CSV records
 
 ## 1. Purpose
 
-This document defines the initial graph data model for the
+This document defines the implemented graph data model for the
 AI-Powered Criminal Network Analysis System.
 
 The application converts synthetic investigation records into
@@ -383,24 +383,26 @@ replace authentication or access control.
 
 ## 9. CSV Dataset Structure
 
-The proposed initial dataset contains fourteen CSV files.
+The implemented dataset contains fourteen CSV files.
 
     data/
         case_001/
-            persons.csv
-            organizations.csv
-            phone_numbers.csv
-            bank_accounts.csv
-            vehicles.csv
-            locations.csv
-            calls.csv
-            transactions.csv
-            meetings.csv
-            ownerships.csv
-            employment.csv
-            travel.csv
-            location_records.csv
-            associations.csv
+            nodes/
+                persons.csv
+                organizations.csv
+                phone_numbers.csv
+                bank_accounts.csv
+                vehicles.csv
+                locations.csv
+            relationships/
+                calls.csv
+                transactions.csv
+                meetings.csv
+                ownerships.csv
+                employment.csv
+                travel.csv
+                location_records.csv
+                associations.csv
 
 The first six files represent entities.
 The remaining eight files represent relationships.
@@ -556,15 +558,15 @@ Result:
 7. Create validated relationships.
 8. Verify graph contents.
 
-Data processing will be implemented in Phase 3.
+Data processing was implemented in Phase 3.
 
-Neo4j graph construction will be implemented in Phase 4.
+Neo4j graph construction was implemented in Phase 4.
 
 ## 15. Graph Analytics Strategy
 
 Neo4j preserves individual relationship events.
 
-NetworkX will be used for graph analytics.
+NetworkX is used for graph analytics.
 
 Depending on the analytical operation, a derived graph may
 aggregate repeated relationships into a single connection.
@@ -598,24 +600,31 @@ Centrality scores do not establish guilt, intent or criminality.
 - Distinguish recorded facts from analytical observations.
 - Present analytical results with appropriate limitations.
 
-## 17. Future Extensions
+## 17. Implemented Analytical Extensions
 
-Possible future extensions include:
+- Directed and undirected shortest path analysis.
+- Degree and betweenness centrality.
+- Financial transaction and chain analysis.
+- Timeline analysis and temporal graph filtering.
+- Louvain community detection.
+- Statistical anomaly detection.
+- NLP entity and relationship extraction.
 
-- Community detection.
-- Anomaly detection.
-- Natural language processing.
-- AI-assisted graph exploration.
+NLP results remain separate from the stored investigation graph until independently reviewed. Automatic graph insertion is not implemented.
+
+## 18. Implementation Status
+
+The graph schema is implemented in Neo4j and integrated with the data processing pipeline, FastAPI backend and React frontend.
+
+The reference synthetic dataset contains 98 nodes and 322 relationships.
+
+Changes must be documented and reflected in the relevant dataset, validation logic, database and application components.
+
+## 19. Future Extensions
+
 - Additional entity and relationship types.
-
-These extensions will be considered after the core
-application is functional.
-
-## 18. Design Status
-
-This document represents the initial Phase 2 graph schema.
-
-It is a design specification, not an implemented database.
-
-Changes must be documented and reflected in the relevant
-dataset, validation logic, database and application components.
+- Flexible dataset schemas.
+- Improved contextual relationship extraction.
+- Explainable AI-assisted graph exploration.
+- Large-scale graph performance optimization.
+- Authentication, authorization and audit logging.

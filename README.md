@@ -1,74 +1,90 @@
-# AI-Powered Criminal Network Analysis System
+﻿# AI-Powered Criminal Network Analysis System
 
-A B.Tech Computer Science and Engineering final-year project designed to explore and analyse synthetic investigation datasets using graph databases, network analysis, interactive visualisation, and planned AI-assisted analytical features.
+A B.Tech Computer Science and Engineering final-year project for exploring synthetic investigation datasets using graph databases, network analytics, interactive visualization and AI-assisted information extraction.
 
 ## Project Objective
 
-The system converts structured investigation-related data into a graph of interconnected entities and relationships, enabling users to explore connections, identify patterns, and perform network analysis.
+Transform structured investigation records into interconnected graph data and provide analytical tools for exploring relationships, identifying structural patterns and supporting human interpretation.
 
-The system is intended for decision support, not automated criminal identification or determination of guilt.
+The application does not predict criminal behavior or determine guilt.
 
-## Current Development Status
+## Features
 
-Phase 4 — Graph Database and Graph Construction completed and tested.
+### Dataset Management
+- CSV ingestion through ZIP uploads.
+- Schema validation, normalization and type conversion.
+- Entity reference and duplicate validation.
+- Transactional Neo4j graph construction.
+- Logical multi-case isolation.
 
-## Implemented Features
+### Interactive Network Exploration
+- Dashboard and investigation case management.
+- Entity search, filtering and detailed properties.
+- Interactive graph visualization using Cytoscape.js.
+- Node selection, highlighting, zoom and pan.
+- Relationship type filtering.
 
-- Structured synthetic investigation datasets
-- CSV data ingestion
-- Dataset schema validation
-- Missing value and duplicate detection
-- Entity reference validation
-- Data normalization and type conversion
-- Data processing reports
-- Neo4j database integration
-- Automated graph construction
-- Node and relationship uniqueness constraints
-- Multi-case data isolation
-- Duplicate prevention during repeated imports
-- Transaction rollback on import failure
-- Automated unit and integration testing
+### Network Analytics
+- Directed and undirected shortest path analysis.
+- Degree and betweenness centrality.
+- Financial transaction analysis.
+- Chronological financial chain detection.
+- Timeline exploration and temporal graph filtering.
+
+### AI-Assisted Analytics
+- Louvain community detection.
+- Z-score-based statistical anomaly detection.
+- Named entity recognition using spaCy.
+- Rule-based relationship extraction.
+- Source evidence for extracted relationships.
+- Human review of unverified NLP results.
 
 ## Technology Stack
 
-| Technology | Purpose | Status |
-|---|---|---|
-| Python | Core programming language | Implemented |
-| Neo4j | Graph database | Implemented |
-| Cypher | Graph query language | Implemented |
-| CSV | Dataset storage and ingestion | Implemented |
-| python-dotenv | Environment configuration | Implemented |
-| unittest | Automated testing | Implemented |
-| FastAPI | Backend REST API | Planned |
-| React | Frontend application | Planned |
-| Cytoscape.js | Interactive graph visualisation | Planned |
-| NetworkX | Network analysis | Planned |
-| Git and GitHub | Version control | In use |
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| FastAPI | REST API |
+| Uvicorn | ASGI server |
+| Neo4j | Graph database |
+| Cypher | Graph query language |
+| NetworkX | Graph analytics |
+| spaCy | Natural language processing |
+| React | Frontend development |
+| JavaScript | Frontend programming |
+| Cytoscape.js | Interactive graph visualization |
+| Node.js and npm | Frontend development tooling |
+| Vite | Development server and build tooling |
+| ESLint | Frontend code quality |
+| unittest | Automated backend testing |
+| Git and GitHub | Version control |
 
 ## System Architecture
 
-The planned end-to-end architecture is:
-
 ```text
 Synthetic CSV Dataset
-        |
-        v
-Data Processing and Validation
-        |
-        v
-Data Normalization
-        |
-        v
+         |
+         v
+Data Validation and Normalization
+         |
+         v
 Neo4j Graph Database
-        |
-        v
+         |
+         v
 FastAPI Backend
-        |
-        v
+    |          |
+ NetworkX    spaCy
+ Analytics     NLP
+    |          |
+    +----------+
+         |
+      REST API
+         |
+         v
 React Frontend + Cytoscape.js
 ```
 
-The data processing and graph database layers are currently implemented. The API and frontend layers will be developed in subsequent phases.
+The NLP service processes submitted text independently of the graph database. Extracted information is not automatically inserted into Neo4j.
 
 ## Graph Data Model
 
@@ -92,98 +108,87 @@ The data processing and graph database layers are currently implemented. The API
 - LOCATED_AT
 - ASSOCIATED_WITH
 
-Entities and relationships are identified using a combination of `case_id` and `id`.
+Records are identified using case identifiers and record IDs.
 
 ## Synthetic Dataset
 
-The project currently includes a synthetic investigation dataset named `case_001`.
+The repository includes the synthetic dataset case_001.
 
 | Metric | Count |
 |---|---:|
-| CSV files | 14 |
-| Entity types | 6 |
-| Relationship types | 8 |
-| Nodes | 98 |
+| Entity CSV files | 6 |
+| Relationship CSV files | 8 |
+| Entities | 98 |
 | Relationships | 322 |
 | Total records | 420 |
 
-All investigation data used in this project is synthetic.
+All investigation records are synthetic.
 
 ## Project Structure
 
 ```text
 crim-net-anal/
-├── backend/
-│   └── app/
-│       ├── data_processing/
-│       │   ├── csv_reader.py
-│       │   ├── dataset_loader.py
-│       │   ├── normalizer.py
-│       │   ├── pipeline.py
-│       │   ├── report.py
-│       │   ├── schema.py
-│       │   ├── validator.py
-│       │   └── README.md
-│       └── database/
-│           ├── connection.py
-│           ├── constraints.py
-│           ├── importer.py
-│           └── README.md
-├── data/
-│   └── case_001/
-│       ├── nodes/
-│       ├── relationships/
-│       └── README.md
-├── docs/
-│   └── graph_data_model.md
-├── learning/
-├── tests/
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+    backend/
+        app/
+            data_processing/
+            database/
+            services/
+            main.py
+    frontend/
+        src/
+            components/
+            pages/
+            services/
+    data/
+        case_001/
+            nodes/
+            relationships/
+    docs/
+    learning/
+    tests/
+    .env.example
+    .gitignore
+    requirements.txt
+    README.md
 ```
 
-## Installation and Setup
+## Installation
 
-### 1. Clone the Repository
+### Prerequisites
+
+- Python
+- Node.js and npm
+- Neo4j Desktop or a compatible local Neo4j instance
+- Git
+
+The project was developed and tested on Windows 11.
+
+### 1. Clone the repository
 
 ```powershell
 git clone https://github.com/HammeredThot/crim-net-anal.git
 cd crim-net-anal
 ```
 
-### 2. Create a Virtual Environment
+### 2. Set up Python
 
 ```powershell
 python -m venv .venv
-```
-
-### 3. Activate the Virtual Environment
-
-On Windows PowerShell:
-
-```powershell
 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-### 4. Install Dependencies
+### 3. Configure Neo4j
 
-```powershell
-pip install -r requirements.txt
-```
+Create and start a local Neo4j database.
 
-### 5. Configure Neo4j
-
-Install Neo4j Desktop, create a local Neo4j instance, and start it.
-
-Create an environment configuration file if one does not already exist:
+If an environment file does not already exist:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the Neo4j connection details in `.env`:
+Configure the connection details:
 
 ```ini
 NEO4J_URI=bolt://127.0.0.1:7687
@@ -192,425 +197,206 @@ NEO4J_PASSWORD=your_password_here
 NEO4J_DATABASE=neo4j
 ```
 
-Replace the placeholder password with your actual database password.
+Replace the placeholder password with your database password.
 
-Never commit the `.env` file to GitHub.
+Never commit the .env file.
 
-## Running the Database Module
-
-### Verify Database Connectivity
+### 4. Initialize the database
 
 ```powershell
 python -m backend.app.database.connection
-```
-
-### Create Database Constraints
-
-```powershell
 python -m backend.app.database.constraints
-```
-
-### Import the Synthetic Dataset
-
-```powershell
 python -m backend.app.database.importer
 ```
 
-The default dataset import should produce 98 nodes and 322 relationships.
-
-### Visualise the Graph
-
-Execute the following Cypher query in Neo4j:
-
-```cypher
-MATCH (n)-[r]->(m)
-WHERE n.case_id = "case_001"
-  AND r.case_id = "case_001"
-  AND m.case_id = "case_001"
-RETURN n, r, m
-LIMIT 500;
-```
-
-## Automated Testing
-
-Run the standard test suite:
+### 5. Install frontend dependencies
 
 ```powershell
-python -m unittest discover -s tests -v
+npm --prefix frontend ci
 ```
 
-To include database integration tests, start Neo4j and execute:
+## Running the Application
 
-```powershell
-$env:RUN_NEO4J_TESTS = "1"
-python -m unittest discover -s tests -v
-```
+Start Neo4j before starting the application.
 
-Disable integration testing afterward:
-
-```powershell
-Remove-Item Env:RUN_NEO4J_TESTS
-```
-
-### Latest Test Results
-
-| Metric | Result |
-|---|---:|
-| Total tests | 88 |
-| Passed | 88 |
-| Failures | 0 |
-| Errors | 0 |
-| Skipped | 0 |
-| Pass rate | 100% |
-
-## Development Roadmap
-
-- [x] Phase 0 — Environment Setup and Version Control
-- [x] Phase 1 — Programming Foundations
-- [x] Phase 2 — Graph Theory and Data Modelling
-- [x] Phase 3 — Synthetic Dataset and Data Processing
-- [x] Phase 4 — Graph Database and Graph Construction
-- [ ] Phase 5 — FastAPI Backend Development
-- [ ] Phase 6 — React Frontend Development
-- [ ] Phase 7 — Interactive Graph Visualisation
-- [ ] Phase 8 — Network Analysis and Timeline Exploration
-- [ ] Phase 9 — Selected AI and Machine Learning Features
-- [ ] Phase 10 — Testing, Documentation and Final Submission
-
-## Current Limitations
-
-- The application does not yet have a REST API or web interface.
-- Advanced network analysis and AI features are not yet implemented.
-- Repeated imports do not automatically delete records removed from source datasets.
-- Changing the endpoints of existing relationships is not currently supported.
-- Logical case isolation does not provide user-level access control.
-
-## Additional Documentation
-
-- [Graph Data Model](docs/graph_data_model.md)
-- [Synthetic Dataset](data/case_001/README.md)
-- [Data Processing Module](backend/app/data_processing/README.md)
-- [Database Module](backend/app/database/README.md)
-
-## Ethical and Security Considerations
-
-- Only synthetic investigation datasets are used.
-- Database credentials are excluded from version control.
-- The system does not predict criminal behaviour or determine guilt.
-- Connections between entities do not establish criminal involvement.
-- Analytical results are intended to support human interpretation and decision-making.
-
-## Project Status
-
-Under active development as an individual B.Tech CSE final-year project.
-
-## Phase 5 — FastAPI Backend Development
-
-**Status: Completed**
-
-### Implemented Features
-
-- REST API using FastAPI.
-- Uvicorn development server.
-- Automatic Swagger and OpenAPI documentation.
-- Neo4j connection lifecycle management.
-- Database health monitoring.
-- Case listing and case summaries.
-- Entity retrieval, searching and filtering.
-- Entity details and relationship exploration.
-- Graph retrieval and relationship filtering.
-- ZIP-based CSV dataset upload.
-- Dataset validation and transactional graph import.
-- Duplicate case prevention.
-- Upload security and size restrictions.
-- HTTP error handling.
-- CORS configuration for React frontend integration.
-
-### Backend Structure
-
-```text
-backend/
-└── app/
-    ├── __init__.py
-    ├── main.py
-    ├── data_processing/
-    ├── database/
-    └── services/
-        ├── __init__.py
-        └── upload.py
-```
-
-### Running the Backend
-
-Activate the virtual environment:
+### Terminal 1: Backend
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Start the Neo4j database using Neo4j Desktop.
-
-Start the FastAPI server:
-
-```powershell
 python -m uvicorn backend.app.main:app --reload
 ```
 
-Access the application:
+### Terminal 2: Frontend
 
-- Backend: http://127.0.0.1:8000
-- Swagger UI: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
+```powershell
+npm --prefix frontend run dev
+```
 
-### API Endpoints
+Keep both terminals running.
 
-| Method | Endpoint | Description |
+| Service | Address |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://127.0.0.1:8000 |
+| Swagger UI | http://127.0.0.1:8000/docs |
+| Health check | http://127.0.0.1:8000/health |
+| Production preview | http://localhost:4173 |
+
+## User Guide
+
+1. Open the application dashboard.
+2. Select an existing investigation case or upload a synthetic dataset.
+3. Explore entities and relationships through the Network page.
+4. Search for entities and inspect their properties.
+5. Apply relationship filters or analytical tools.
+6. Explore financial transactions and chronological events.
+7. Identify structural communities and statistical anomalies.
+8. Use the NLP page to extract information from synthetic text.
+9. Interpret analytical results with appropriate human review.
+
+### Dataset Upload
+
+ZIP archives must contain the required six entity CSV files and eight relationship CSV files inside their respective nodes/ and relationships/ directories.
+
+Case identifiers must match case_[0-9]{3,9}.
+
+The application rejects invalid datasets, duplicate case identifiers and unsupported archive contents.
+
+## REST API
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/` | API status |
-| GET | `/health` | Database health |
-| GET | `/cases` | List investigation cases |
-| GET | `/cases/{case_id}` | Case summary |
-| GET | `/entities` | Entity retrieval and search |
-| GET | `/entities/{entity_id}` | Entity details |
-| GET | `/entities/{entity_id}/connections` | Entity relationships |
-| GET | `/graph` | Graph visualization data |
-| POST | `/upload` | Dataset upload and import |
+| GET | / | API status |
+| GET | /health | Database health |
+| GET | /cases | List cases |
+| GET | /cases/{case_id} | Case summary |
+| GET | /entities | Entity search and retrieval |
+| GET | /entities/{entity_id} | Entity details |
+| GET | /entities/{entity_id}/connections | Entity connections |
+| GET | /graph | Graph data |
+| POST | /upload | Dataset upload |
+| GET | /path | Shortest path analysis |
+| GET | /analytics/centrality | Centrality analysis |
+| GET | /analytics/transactions | Transaction analysis |
+| GET | /analytics/financial-chains | Financial chain detection |
+| GET | /timeline | Timeline analysis |
+| GET | /analytics/communities | Community detection |
+| GET | /analytics/anomalies | Anomaly detection |
+| POST | /nlp/extract | NLP information extraction |
 
-### Automated Testing
+Interactive API documentation is available through Swagger UI.
 
-Phase 5 introduces:
+## Security and Reliability
 
-- 25 API integration tests.
-- 10 upload service unit tests.
-- 35 additional automated tests.
+- Environment-based database credentials.
+- Parameterized Cypher queries.
+- Case-specific graph retrieval.
+- Database uniqueness constraints.
+- Transaction rollback on import failure.
+- ZIP path traversal prevention.
+- Archive filename allowlisting.
+- Upload size and extraction limits.
+- Duplicate case prevention.
+- Single-process upload concurrency protection.
+- Local frontend CORS restrictions.
+- No automatic database insertion of NLP results.
 
-Run the complete test suite with Neo4j integration enabled:
+## Testing
+
+Start Neo4j and execute:
 
 ```powershell
 $env:RUN_NEO4J_TESTS = "1"
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests
+npm --prefix frontend run lint
+npm --prefix frontend run build
+python -m pip check
 ```
 
-Run database-independent tests:
+### Final Automated Verification
 
-```powershell
-$env:RUN_NEO4J_TESTS = "0"
-python -m unittest discover -s tests -v
-```
+| Verification | Result |
+|---|---|
+| Backend tests | 248 passed |
+| Backend failures | 0 |
+| Backend errors | 0 |
+| Frontend ESLint | Passed |
+| Production build | Passed |
+| Python dependency consistency | Passed |
+| Large JavaScript chunk warnings | None |
 
-### Documentation
+## Performance Optimization
 
-See [Backend API Documentation](docs/backend_api.md) for endpoint details, query parameters, upload requirements, security mechanisms and current limitations.
+### Frontend Code Splitting
 
-### Next Phase
+The Network page is loaded on demand using React lazy loading.
 
-Phase 6 — React Frontend Development.
+| Metric | Before | After |
+|---|---:|---:|
+| Initial JavaScript bundle | 709.92 kB | 239.80 kB |
+| Initial bundle size reduction | - | 66.22% |
 
-The frontend will communicate with the FastAPI backend and provide an interactive interface for exploring synthetic investigation networks.
-## Phase 6 - React Frontend
+The Cytoscape selection callback is stabilized using useCallback to avoid unnecessary graph reconstruction.
 
-### Implemented Features
+### NLP Processing
 
-- Responsive application layout and sidebar navigation.
-- Dashboard with case, entity and relationship statistics.
-- Investigation case listing and case details.
-- Entity search and entity type filtering.
-- Entity properties and relationship details panel.
-- Dataset ZIP upload with validation and error handling.
-- Automatic case-list refresh after successful uploads.
-- Reusable loading and error components.
-- Retry mechanism for failed case-list requests.
+The spaCy document is processed once and reused for entity and relationship extraction.
 
-### Running the Full Application
+| Metric | Before | After |
+|---|---:|---:|
+| Average execution time | 171.4 ms | 91.0 ms |
+| Execution time reduction | - | 46.92% |
+| Speedup | - | 1.88x |
 
-1. Start the Neo4j database.
-2. Activate the Python virtual environment.
-3. Start the FastAPI backend:
+The NLP results represent a local benchmark using synthetic text, ten executions and a preloaded model. The workloads are approximately comparable rather than identical.
 
-       python -m uvicorn backend.app.main:app --reload
+## Limitations
 
-4. Open another terminal and start the React frontend:
+- Intended for local academic use, not production deployment.
+- Fixed CSV dataset schema.
+- No authentication, authorization or audit logging.
+- Logical case isolation is not user-level access control.
+- Upload concurrency protection is limited to one backend process.
+- No production-level request-body enforcement.
+- Large-scale graph performance has not been benchmarked.
+- NLP extraction may produce incorrect or incomplete results.
+- Rule-based relationship extraction has limited contextual understanding.
+- Statistical anomalies do not establish criminal activity.
+- Financial chains do not prove that identical funds moved between accounts.
+- Comprehensive production security auditing has not been performed.
 
-       cd frontend
-       npm ci
-       npm run dev
+## Ethical Considerations
 
-5. Open http://localhost:5173 in a browser.
+- Use synthetic investigation records only.
+- Do not store real personal or financial identifiers.
+- Graph connections do not establish criminal involvement.
+- Centrality, community membership and anomalies do not establish guilt.
+- NLP results remain unverified until reviewed.
+- The application supports human interpretation and does not make autonomous accusations.
 
-### Application Services
+## Future Enhancements
 
-| Service | Address |
-|---------|---------|
-| React Development Server | http://localhost:5173 |
-| React Production Preview | http://localhost:4173 |
-| FastAPI Backend | http://127.0.0.1:8000 |
-| Swagger API Documentation | http://127.0.0.1:8000/docs |
-| Neo4j Bolt Connection | bolt://localhost:7687 |
+- Authentication and role-based access control.
+- Audit logging.
+- Additional dataset formats and graph schemas.
+- Improved NLP relationship extraction.
+- Explainable AI-assisted graph exploration.
+- Large-scale graph performance optimization.
+- Production deployment and security hardening.
 
-### Testing
+## Additional Documentation
 
-- Backend regression suite: 123 tests passed.
-- Frontend production build: successful.
-- CORS tests cover development and production preview origins.
-- Manual frontend integration testing.
+- [Backend API](docs/backend_api.md)
+- [Graph Data Model](docs/graph_data_model.md)
+- [Synthetic Dataset](data/case_001/README.md)
+- [Data Processing](backend/app/data_processing/README.md)
+- [Database Module](backend/app/database/README.md)
+- [Frontend](frontend/README.md)
 
-### Frontend Documentation
+## Project Status
 
-See [Frontend README](frontend/README.md) for installation,
-architecture, features and build instructions.
+All core application features have been implemented.
 
-### Next Phase
+Final documentation and academic submission preparation are in progress.
 
-Phase 7 will introduce interactive network graph visualization
-using Cytoscape.js and complete the initial end-to-end MVP.
-
-
-## Phase 7 - Interactive Network Visualization and MVP
-
-Status: Completed
-
-### Implemented Features
-
-- Cytoscape.js interactive network visualization.
-- Case-specific graph retrieval through FastAPI.
-- Distinct colors and shapes for six entity types.
-- Entity labels, relationship labels and directional arrows.
-- Interactive node selection and entity details.
-- Connected-node and relationship highlighting.
-- Relationship type filtering.
-- Graph-based entity search.
-- Automatic zoom and centering on selected entities.
-- Graph zoom, pan and fit controls.
-- Original node position restoration.
-- Direct network exploration from case details.
-- Direct network exploration after dataset upload.
-- Loading, error, retry and empty-state handling.
-
-### Verification Results
-
-- Backend automated tests: 123 passed.
-- Frontend ESLint: 0 errors and 0 warnings.
-- Frontend production build: successful.
-- End-to-end upload-to-graph workflow: successful.
-- Dataset verification: 98 entities and 322 relationships.
-
-### Known Limitations
-
-- Large frontend JavaScript bundle; code splitting deferred.
-- Graph layouts may differ between case loads.
-- Graph search is limited to currently loaded entities.
-- Advanced analytics and AI features are not yet implemented.
-- Intended for local use with synthetic or anonymized datasets.
-- Decision-support only; does not determine criminal guilt.
-
-### Iteration 1 - Functional MVP
-
-The complete dataset ingestion, validation, storage,
-API retrieval and interactive visualization workflow
-has been implemented and verified.
-
-
-## Graph Analytics and Timeline (Phase 8)
-
-### Shortest Path Analysis
-
-- Directed and undirected shortest path analysis using NetworkX.
-- Interactive source and destination entity selection.
-- Visual highlighting of paths in the network graph.
-- Support for parallel relationships.
-
-### Centrality Analysis
-
-- Degree centrality for identifying highly connected entities.
-- Betweenness centrality for identifying intermediary entities.
-- Ranked results with interactive entity selection.
-- Centrality scores describe network structure, not criminal guilt.
-
-### Financial Analysis
-
-- Transaction filtering by currency and amount.
-- Transaction summaries and currency-specific totals.
-- Financial chain detection with configurable hop limits.
-- Chronological, same-currency transaction chains.
-- Interactive highlighting of financial chains.
-- Transaction amounts represented in minor currency units.
-
-Financial chains represent possible transaction connections,
-not proof that the same funds moved through every account.
-
-### Timeline Analysis
-
-- Chronological exploration of case relationships.
-- Support for point events and relationship periods.
-- Date range and relationship type filtering.
-- Interactive event details.
-- Timeline-based graph filtering.
-- Dynamic entity and relationship counts.
-- Search restricted to visible entities.
-- Graph reset functionality.
-
-Other analytical tools are unavailable while timeline-based
-graph filtering is active because they analyze the full case.
-
-### Analytics API Endpoints
-
-| Method | Endpoint | Purpose |
-|--------|----------|---------|
-| GET | /path | Shortest path analysis |
-| GET | /analytics/centrality | Centrality rankings |
-| GET | /analytics/transactions | Financial transaction analysis |
-| GET | /analytics/financial-chains | Financial chain detection |
-| GET | /timeline | Timeline extraction and filtering |
-
-All analytical features operate on synthetic case data and
-are intended for exploratory decision support only.
-
-
-## Advanced AI and NLP Features
-
-### Community Detection
-- Louvain community detection using NetworkX.
-- Community membership, size and modularity.
-- Interactive community highlighting.
-- Communities represent structural groupings, not criminal associations.
-
-### Anomaly Detection
-- Statistical anomaly detection using Z-scores.
-- Entity degree anomalies.
-- Communication frequency anomalies.
-- Transaction frequency and amount anomalies.
-- Configurable detection threshold.
-- Interactive anomaly highlighting.
-- Statistical deviations do not establish criminal activity.
-
-### NLP Information Extraction
-- Named entity recognition using spaCy.
-- English language model: en_core_web_sm.
-- Rule-based relationship extraction.
-- Source evidence for extracted relationships.
-- Dedicated frontend extraction page.
-- Maximum input length of 20,000 characters.
-- Extracted information remains unverified.
-- No automatic insertion into Neo4j.
-
-### Additional API Endpoints
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | /analytics/communities | Community detection |
-| GET | /analytics/anomalies | Statistical anomaly detection |
-| POST | /nlp/extract | Extract entities and relationships |
-
-### Limitations
-
-- NLP extraction may miss or incorrectly identify information.
-- Rule-based extraction has limited contextual understanding.
-- Anomaly detection identifies statistical deviations, not criminal intent.
-- All features are intended for decision support using synthetic data.
-- Human review is required.
+Developed as an individual B.Tech CSE final-year project.
