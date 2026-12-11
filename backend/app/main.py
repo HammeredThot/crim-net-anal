@@ -687,3 +687,31 @@ def upload_dataset(
             "case_id": case_id,
             "import_summary": result["import_summary"]
         }
+
+
+@app.get("/analytics/communities")
+def get_communities(
+    request: Request,
+    case_id: str
+):
+    from backend.app.services.community import detect_communities
+
+    graph_data = retrieve_graph(
+        request.app.state.driver,
+        request.app.state.database,
+        case_id
+    )
+
+    if graph_data is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Case not found"
+        )
+
+    graph = build_networkx_graph(graph_data)
+    result = detect_communities(graph)
+
+    return {
+        "case_id": case_id,
+        **result
+    }

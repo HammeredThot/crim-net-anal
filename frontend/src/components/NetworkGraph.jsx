@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 import cytoscape from 'cytoscape'
 
 const entityStyles = {
@@ -26,7 +26,8 @@ export default function NetworkGraph({
   graph,
   onNodeSelect,
   selectedEntityId,
-  pathResult
+  pathResult,
+  communityNodeIds = []
 }) {
   const containerRef = useRef(null)
   const cyRef = useRef(null)
@@ -134,6 +135,25 @@ export default function NetworkGraph({
         },
 
         {
+          selector: 'node.community-node',
+          style: {
+            'border-width': 4,
+            'border-color': '#f472b6',
+            'opacity': 1
+          }
+        },
+
+        {
+          selector: 'edge.community-edge',
+          style: {
+            'width': 3,
+            'line-color': '#f472b6',
+            'target-arrow-color': '#f472b6',
+            'opacity': 1
+          }
+        },
+
+        {
           selector: 'node.path-node',
           style: {
             'border-width': 4,
@@ -196,7 +216,7 @@ export default function NetworkGraph({
 
     cy.nodes().unselect()
     cy.elements().removeClass(
-      'dimmed highlighted path-node path-edge'
+      'dimmed highlighted path-node path-edge community-node community-edge'
     )
 
     if (pathResult?.found) {
@@ -230,6 +250,36 @@ export default function NetworkGraph({
       return
     }
 
+    if (communityNodeIds.length > 0) {
+      const memberIds = new Set(communityNodeIds)
+
+      const communityNodes = cy.nodes().filter(
+        (node) => memberIds.has(node.id())
+      )
+
+      const communityEdges = cy.edges().filter(
+        (edge) =>
+          memberIds.has(edge.source().id()) &&
+          memberIds.has(edge.target().id())
+      )
+
+      const communityElements =
+        communityNodes.union(communityEdges)
+
+      cy.elements()
+        .difference(communityElements)
+        .addClass('dimmed')
+
+      communityNodes.addClass('community-node')
+      communityEdges.addClass('community-edge')
+
+      if (communityElements.length > 0) {
+        cy.fit(communityElements, 80)
+      }
+
+      return
+    }
+
     if (selectedEntityId) {
       const node = cy.getElementById(selectedEntityId)
 
@@ -251,7 +301,7 @@ export default function NetworkGraph({
         })
       }
     }
-  }, [selectedEntityId, graph, pathResult])
+  }, [selectedEntityId, graph, pathResult, communityNodeIds])
 
   function zoomGraph(factor) {
     const cy = cyRef.current
@@ -362,6 +412,7 @@ export default function NetworkGraph({
     </>
   )
 }
+
 
 
 

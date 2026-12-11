@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import NetworkGraph from '../components/NetworkGraph.jsx'
 import PathFinder from '../components/PathFinder.jsx'
 import CentralityPanel from '../components/CentralityPanel.jsx'
+import CommunityPanel from '../components/CommunityPanel.jsx'
 import FinancialPanel from '../components/FinancialPanel.jsx'
 import FinancialChains from '../components/FinancialChains.jsx'
 import TimelinePanel from '../components/TimelinePanel.jsx'
@@ -61,6 +62,7 @@ export default function Network({ cases, initialCaseId }) {
   )
   const [graph, setGraph] = useState(null)
   const [pathResult, setPathResult] = useState(null)
+  const [communityNodeIds, setCommunityNodeIds] = useState([])
   const [timelineEvents, setTimelineEvents] = useState(null)
   const [search, setSearch] = useState('')
   const [relationshipType, setRelationshipType] = useState('')
@@ -92,6 +94,7 @@ export default function Network({ cases, initialCaseId }) {
 
   function handleCaseChange(event) {
     setTimelineEvents(null)
+    setCommunityNodeIds([])
     setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
@@ -103,6 +106,7 @@ export default function Network({ cases, initialCaseId }) {
 
   function handleRelationshipChange(event) {
     setTimelineEvents(null)
+    setCommunityNodeIds([])
     setPathResult(null)
     setSearch('')
     setSelectedEntityId(null)
@@ -251,6 +255,7 @@ export default function Network({ cases, initialCaseId }) {
                         key={node.id}
                         type="button"
                         onClick={() => {
+                          setCommunityNodeIds([])
                           setSelectedEntityId(node.id)
                           setSearch('')
                         }}
@@ -287,7 +292,10 @@ export default function Network({ cases, initialCaseId }) {
                   key={caseId}
                   caseId={caseId}
                   nodes={graph.nodes}
-                  onPathChange={setPathResult}
+                  onPathChange={(result) => {
+                    setCommunityNodeIds([])
+                    setPathResult(result)
+                  }}
                 />
               ) : (
                 <p>
@@ -301,7 +309,21 @@ export default function Network({ cases, initialCaseId }) {
                   caseId={caseId}
                   onEntitySelect={(entityId) => {
                     setPathResult(null)
+                    setCommunityNodeIds([])
                     setSelectedEntityId(entityId)
+                  }}
+                />
+              )}
+
+              {!relationshipType && !timelineActive && (
+                <CommunityPanel
+                  key={`community-${caseId}`}
+                  caseId={caseId}
+                  communityNodeIds={communityNodeIds}
+                  onCommunitySelect={(nodeIds) => {
+                    setPathResult(null)
+                    setSelectedEntityId(null)
+                    setCommunityNodeIds(nodeIds)
                   }}
                 />
               )}
@@ -317,7 +339,10 @@ export default function Network({ cases, initialCaseId }) {
                     key={`chains-${caseId}`}
                     caseId={caseId}
                     nodes={graph.nodes}
-                    onChainSelect={setPathResult}
+                    onChainSelect={(result) => {
+                      setCommunityNodeIds([])
+                      setPathResult(result)
+                    }}
                   />
                 </>
               )}
@@ -327,6 +352,7 @@ export default function Network({ cases, initialCaseId }) {
                 caseId={caseId}
                 onTimelineApply={(events) => {
                   setTimelineEvents(events)
+                  setCommunityNodeIds([])
                   setSearch('')
                   setPathResult(null)
                   setSelectedEntityId(null)
@@ -355,8 +381,12 @@ export default function Network({ cases, initialCaseId }) {
                       key={caseId}
                       graph={visibleGraph}
                       pathResult={pathResult}
+                      communityNodeIds={communityNodeIds}
                       selectedEntityId={selectedEntityId}
-                      onNodeSelect={setSelectedEntityId}
+                      onNodeSelect={(entityId) => {
+                        setCommunityNodeIds([])
+                        setSelectedEntityId(entityId)
+                      }}
                     />
                   </div>
 
@@ -390,6 +420,9 @@ export default function Network({ cases, initialCaseId }) {
     </section>
   )
 }
+
+
+
 
 
 

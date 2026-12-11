@@ -162,3 +162,12 @@ export function getTimeline(caseId, filters = {}) {
 
   return request(`/timeline?${params.toString()}`)
 }
+
+
+export function getCommunities(caseId) {
+  const params = new URLSearchParams({
+    case_id: caseId
+  })
+
+  return request(`/analytics/communities?${params.toString()}`)
+}
