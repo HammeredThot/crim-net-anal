@@ -1,13 +1,13 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import cytoscape from 'cytoscape'
 
 const entityStyles = {
-  Person: { color: '#3b82f6', shape: 'ellipse' },
-  Organization: { color: '#14b8a6', shape: 'rectangle' },
-  PhoneNumber: { color: '#a855f7', shape: 'round-rectangle' },
-  BankAccount: { color: '#22c55e', shape: 'diamond' },
-  Vehicle: { color: '#f97316', shape: 'hexagon' },
-  Location: { color: '#ef4444', shape: 'triangle' }
+  Person: { color: '#2563eb', shape: 'ellipse' },
+  Organization: { color: '#7c3aed', shape: 'rectangle' },
+  PhoneNumber: { color: '#0891b2', shape: 'round-rectangle' },
+  BankAccount: { color: '#059669', shape: 'diamond' },
+  Vehicle: { color: '#d97706', shape: 'hexagon' },
+  Location: { color: '#64748b', shape: 'triangle' }
 }
 
 function getNodeLabel(node) {
@@ -77,14 +77,14 @@ export default function NetworkGraph({
           style: {
             'background-color': '#64748b',
             'label': 'data(label)',
-            'color': '#e2e8f0',
-            'font-size': 10,
+            'color': '#334155',
+            'font-size': 11,
             'text-valign': 'bottom',
             'text-margin-y': 6,
             'text-max-width': '100px',
             'text-wrap': 'ellipsis',
-            'width': 32,
-            'height': 32
+            'width': 30,
+            'height': 30
           }
         },
 
@@ -101,8 +101,8 @@ export default function NetworkGraph({
           selector: 'edge.highlighted',
           style: {
             'width': 3,
-            'line-color': '#facc15',
-            'target-arrow-color': '#facc15',
+            'line-color': '#ca8a04',
+            'target-arrow-color': '#ca8a04',
             'opacity': 1
           }
         },
@@ -111,7 +111,7 @@ export default function NetworkGraph({
           selector: 'node:selected',
           style: {
             'border-width': 4,
-            'border-color': '#facc15',
+            'border-color': '#ca8a04',
             'overlay-opacity': 0
           }
         },
@@ -120,15 +120,15 @@ export default function NetworkGraph({
           selector: 'edge',
           style: {
             'width': 1.5,
-            'line-color': '#64748b',
-            'target-arrow-color': '#64748b',
+            'line-color': '#94a3b8',
+            'target-arrow-color': '#94a3b8',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             'label': 'data(relationshipType)',
             'font-size': 7,
-            'color': '#94a3b8',
+            'color': '#64748b',
             'text-rotation': 'autorotate',
-            'text-background-color': '#0f172a',
+            'text-background-color': '#ffffff',
             'text-background-opacity': 0.8,
             'text-background-padding': '2px',
             'min-zoomed-font-size': 7
@@ -139,7 +139,7 @@ export default function NetworkGraph({
           selector: 'node.community-node',
           style: {
             'border-width': 4,
-            'border-color': '#f472b6',
+            'border-color': '#db2777',
             'opacity': 1
           }
         },
@@ -148,8 +148,8 @@ export default function NetworkGraph({
           selector: 'edge.community-edge',
           style: {
             'width': 3,
-            'line-color': '#f472b6',
-            'target-arrow-color': '#f472b6',
+            'line-color': '#db2777',
+            'target-arrow-color': '#db2777',
             'opacity': 1
           }
         },
@@ -158,7 +158,7 @@ export default function NetworkGraph({
           selector: 'node.anomaly-node',
           style: {
             'border-width': 5,
-            'border-color': '#fb923c',
+            'border-color': '#ea580c',
             'opacity': 1
           }
         },
@@ -167,9 +167,9 @@ export default function NetworkGraph({
           selector: 'edge.anomaly-edge',
           style: {
             'width': 4,
-            'line-color': '#fb923c',
-            'target-arrow-color': '#fb923c',
-            'color': '#fb923c',
+            'line-color': '#ea580c',
+            'target-arrow-color': '#ea580c',
+            'color': '#ea580c',
             'opacity': 1
           }
         },
@@ -178,7 +178,7 @@ export default function NetworkGraph({
           selector: 'node.path-node',
           style: {
             'border-width': 4,
-            'border-color': '#22d3ee',
+            'border-color': '#0284c7',
             'opacity': 1
           }
         },
@@ -187,9 +187,9 @@ export default function NetworkGraph({
           selector: 'edge.path-edge',
           style: {
             'width': 4,
-            'line-color': '#22d3ee',
-            'target-arrow-color': '#22d3ee',
-            'color': '#22d3ee',
+            'line-color': '#0284c7',
+            'target-arrow-color': '#0284c7',
+            'color': '#0284c7',
             'opacity': 1
           }
         }
@@ -388,16 +388,17 @@ export default function NetworkGraph({
   }
 
   return (
-    <>
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '8px',
-        margin: '16px 0'
-      }}>
+    <div className="graph-workspace">
+      <div className="graph-workspace-header">
+        <div>
+          <h3>Network Visualization</h3>
+          <p>Interactive relationship graph</p>
+        </div>
+      </div>
+      <div className="graph-toolbar">
         <button
           type="button"
-          className="primary-button"
+          className="graph-control-button"
           onClick={() => zoomGraph(1.25)}
         >
           + Zoom In
@@ -405,7 +406,7 @@ export default function NetworkGraph({
 
         <button
           type="button"
-          className="primary-button"
+          className="graph-control-button"
           onClick={() => zoomGraph(0.8)}
         >
           - Zoom Out
@@ -413,7 +414,7 @@ export default function NetworkGraph({
 
         <button
           type="button"
-          className="primary-button"
+          className="graph-control-button"
           onClick={fitGraph}
         >
           Fit Graph
@@ -421,18 +422,13 @@ export default function NetworkGraph({
 
         <button
           type="button"
-          className="primary-button"
+          className="graph-control-button"
           onClick={resetLayout}
         >
           Reset Layout
         </button>
       </div>
-      <div style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '16px',
-        margin: '16px 0'
-      }}>
+      <div className="graph-legend">
         {Object.entries(entityStyles).map(([type, config]) => (
           <span
             key={type}
@@ -456,14 +452,12 @@ export default function NetworkGraph({
 
       <div
         ref={containerRef}
-        style={{
-          width: '100%',
-          height: '600px',
-          backgroundColor: '#0f172a',
-          borderRadius: '12px'
-        }}
+        className="graph-canvas"
       />
-    </>
+      <div className="graph-footer">
+        Scroll to zoom. Drag to pan. Select an entity to inspect its connections.
+      </div>
+    </div>
   )
 }
 
