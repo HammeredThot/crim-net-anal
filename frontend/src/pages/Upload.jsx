@@ -1,4 +1,4 @@
-﻿import { useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { uploadDataset } from '../services/api.js'
 
 function Upload({ onUploadSuccess, onExploreNetwork }) {
@@ -54,14 +54,23 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
   }
 
   return (
-    <div>
-      <h2 className="page-title">Upload Dataset</h2>
+    <div className="upload-page">
+      <div className="dashboard-heading">
+        <span className="dashboard-eyebrow">DATA MANAGEMENT</span>
+        <h2 className="page-title">Upload Dataset</h2>
+        <p className="page-description">
+          Import and validate a new investigation dataset.
+        </p>
+      </div>
 
-      <p className="page-description">
-        Import a new synthetic investigation dataset.
-      </p>
+      <div className="upload-workspace">
+        <div className="upload-main">
 
       <form className="upload-form" onSubmit={handleUpload}>
+        <div className="upload-panel-heading">
+          <h3>Import Investigation Dataset</h3>
+          <p>Provide a unique case identifier and the corresponding dataset archive.</p>
+        </div>
         <div className="form-group">
           <label htmlFor="upload-case-id">
             Investigation Case ID
@@ -83,6 +92,20 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
         <div className="form-group">
           <label htmlFor="dataset-file">Dataset ZIP File</label>
 
+          <div className="upload-file-area">
+            <div className="upload-file-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" strokeWidth="1.5"
+                strokeLinecap="round" strokeLinejoin="round"
+                aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                <path d="M14 2v6h6M12 18v-7m-3 3 3-3 3 3"/>
+              </svg>
+            </div>
+
+            <h4>Select dataset archive</h4>
+            <p>Choose a ZIP file containing your investigation data.</p>
+
           <input
             id="dataset-file"
             type="file"
@@ -94,6 +117,8 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
             disabled={loading}
             required
           />
+
+          </div>
 
           {file && (
             <p className="file-info">
@@ -114,7 +139,10 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
       </form>
 
       {loading && (
-        <p>Validating and importing dataset. Please wait...</p>
+        <div className="upload-processing" role="status">
+          <span className="upload-spinner" />
+          Validating and importing dataset. Please wait...
+        </div>
       )}
 
       {error && (
@@ -141,8 +169,11 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
         </div>
       )}
 
-      <div className="upload-requirements">
+      </div>
+
+      <aside className="upload-requirements">
         <h3>Dataset Requirements</h3>
+        <p>Ensure your archive satisfies the following requirements before uploading.</p>
 
         <ul>
           <li>Synthetic or anonymized data only.</li>
@@ -152,6 +183,17 @@ function Upload({ onUploadSuccess, onExploreNetwork }) {
           <li>Eight relationship CSV files.</li>
           <li>Correct dataset folder structure.</li>
         </ul>
+
+        <div className="upload-structure">
+          <h4>Expected Dataset Contents</h4>
+          <pre>{'Dataset ZIP\n  nodes/\n    6 CSV files\n  relationships/\n    8 CSV files'}</pre>
+        </div>
+
+        <div className="upload-notice">
+          <strong>Data Privacy</strong>
+          <p>Only synthetic or anonymized investigation data should be uploaded.</p>
+        </div>
+      </aside>
       </div>
     </div>
   )

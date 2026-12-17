@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
+﻿import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import Header from './components/Header.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import LoadingSpinner from './components/LoadingSpinner.jsx'
@@ -157,7 +157,7 @@ function App() {
       />
 
       <div className="main-area">
-        <Header />
+        <Header activePage={activePage} />
 
         <main className="page-content">
           <Suspense fallback={<LoadingSpinner message="Loading page..." />}>
@@ -170,6 +170,7 @@ function App() {
 }
 
 export default App
+
 
 
 

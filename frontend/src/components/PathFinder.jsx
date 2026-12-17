@@ -1,11 +1,11 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { getShortestPath } from '../services/api.js'
 
 const inputStyle = {
   padding: '10px',
-  backgroundColor: '#1e293b',
-  color: '#e2e8f0',
-  border: '1px solid #475569',
+  backgroundColor: '#ffffff',
+  color: '#334155',
+  border: '1px solid #dce2ea',
   borderRadius: '6px',
   width: '100%'
 }
@@ -64,13 +64,7 @@ export default function PathFinder({
   }
 
   return (
-    <div style={{
-      padding: '16px',
-      margin: '20px 0',
-      backgroundColor: '#0f172a',
-      border: '1px solid #334155',
-      borderRadius: '8px'
-    }}>
+    <div className="path-finder-panel">
       <h3>Shortest Path Analysis</h3>
 
       <p>Find the shortest connection between two entities.</p>
@@ -166,7 +160,7 @@ export default function PathFinder({
       </form>
 
       {error && (
-        <p style={{ color: '#f87171' }}>
+        <p style={{ color: '#b91c1c' }}>
           {error}
         </p>
       )}

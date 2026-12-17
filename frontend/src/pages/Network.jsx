@@ -157,16 +157,22 @@ export default function Network({ cases, initialCaseId }) {
     : []
 
   return (
-    <section>
-      <h2>Network Graph</h2>
-      <p>Explore entities and relationships within an investigation case.</p>
+    <section className="network-page">
+      <div className="dashboard-heading">
+        <span className="dashboard-eyebrow">NETWORK INTELLIGENCE</span>
+        <h2 className="page-title">Network Graph</h2>
+        <p className="page-description">
+          Explore entities and relationships within an investigation case.
+        </p>
+      </div>
 
       {cases.length === 0 ? (
         <p>No investigation cases available. Upload a dataset first.</p>
       ) : (
         <>
-          <div style={{ margin: '20px 0' }}>
-            <label htmlFor="network-case">Select case: </label>
+          <div className="network-filter-bar">
+          <div className="network-filter-group">
+            <label htmlFor="network-case">Investigation Case</label>
 
             <select
               id="network-case"
@@ -174,9 +180,9 @@ export default function Network({ cases, initialCaseId }) {
               onChange={handleCaseChange}
               style={{
                 padding: '10px',
-                backgroundColor: '#1e293b',
-                color: '#e2e8f0',
-                border: '1px solid #475569',
+                backgroundColor: '#ffffff',
+                color: '#334155',
+                border: '1px solid #dce2ea',
                 borderRadius: '6px'
               }}
             >
@@ -188,9 +194,9 @@ export default function Network({ cases, initialCaseId }) {
             </select>
           </div>
 
-          <div style={{ margin: '20px 0' }}>
+          <div className="network-filter-group">
             <label htmlFor="relationship-filter">
-              Relationship type:
+              Relationship Type
             </label>
 
             <select
@@ -198,11 +204,11 @@ export default function Network({ cases, initialCaseId }) {
               value={relationshipType}
               onChange={handleRelationshipChange}
               style={{
-                marginLeft: '10px',
+                marginLeft: 0,
                 padding: '10px',
-                backgroundColor: '#1e293b',
-                color: '#e2e8f0',
-                border: '1px solid #475569',
+                backgroundColor: '#ffffff',
+                color: '#334155',
+                border: '1px solid #dce2ea',
                 borderRadius: '6px'
               }}
             >
@@ -216,6 +222,8 @@ export default function Network({ cases, initialCaseId }) {
             </select>
           </div>
 
+          </div>
+
           {loading && (
             <LoadingSpinner message="Loading network graph..." />
           )}
@@ -226,11 +234,23 @@ export default function Network({ cases, initialCaseId }) {
 
           {!loading && !error && graph && (
             <>
-              <p>
-                Entities: {visibleGraph.total_nodes} | Relationships: {visibleGraph.total_edges}
-              </p>
+              <div className="network-counts">
+                <div>
+                  <span className="network-count-dot" />
+                  <strong>{visibleGraph.total_nodes}</strong> Entities
+                </div>
+                <div>
+                  <span className="network-count-dot relationship-dot" />
+                  <strong>{visibleGraph.total_edges}</strong> Relationships
+                </div>
+                {timelineActive && (
+                  <span className="network-filter-status">
+                    Timeline filter active
+                  </span>
+                )}
+              </div>
 
-              <div style={{ margin: '16px 0' }}>
+              <div className="network-search-group">
                 <label htmlFor="graph-search">Find entity</label>
 
                 <input
@@ -242,12 +262,12 @@ export default function Network({ cases, initialCaseId }) {
                   style={{
                     display: 'block',
                     width: '100%',
-                    maxWidth: '500px',
+                    maxWidth: '100%',
                     padding: '12px',
                     marginTop: '8px',
-                    backgroundColor: '#1e293b',
-                    color: '#e2e8f0',
-                    border: '1px solid #475569',
+                    backgroundColor: '#ffffff',
+                    color: '#334155',
+                    border: '1px solid #dce2ea',
                     borderRadius: '6px'
                   }}
                 />
@@ -256,7 +276,7 @@ export default function Network({ cases, initialCaseId }) {
                   <div style={{
                     maxHeight: '240px',
                     overflowY: 'auto',
-                    maxWidth: '500px',
+                    maxWidth: '100%',
                     marginTop: '8px'
                   }}>
                     <p>{searchResults.length} matching entities</p>
@@ -278,9 +298,9 @@ export default function Network({ cases, initialCaseId }) {
                           textAlign: 'left',
                           padding: '10px',
                           marginBottom: '4px',
-                          backgroundColor: '#1e293b',
-                          color: '#e2e8f0',
-                          border: '1px solid #475569',
+                          backgroundColor: '#ffffff',
+                          color: '#334155',
+                          border: '1px solid #dce2ea',
                           borderRadius: '6px',
                           cursor: 'pointer'
                         }}
@@ -300,6 +320,60 @@ export default function Network({ cases, initialCaseId }) {
                 )}
               </div>
 
+
+              <div className="network-visualization">
+              {visibleGraph.nodes.length > 0 ? (
+                <div style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '20px',
+                  alignItems: 'flex-start'
+                }}>
+                  <div style={{
+                    flex: '1 1 500px',
+                    minWidth: 0
+                  }}>
+                    <NetworkGraph
+                      key={caseId}
+                      graph={visibleGraph}
+                      pathResult={pathResult}
+                      selectedAnomaly={selectedAnomaly}
+                      communityNodeIds={communityNodeIds}
+                      selectedEntityId={selectedEntityId}
+                      onNodeSelect={handleNodeSelect}
+                    />
+                  </div>
+
+                  {selectedEntityId && (
+                    <div style={{
+                      flex: '0 1 340px',
+                      maxWidth: '100%',
+                      maxHeight: '700px',
+                      overflowY: 'auto'
+                    }}>
+                      <EntityDetails
+                        key={`${caseId}-${selectedEntityId}`}
+                        caseId={caseId}
+                        entityId={selectedEntityId}
+                        onClose={() => setSelectedEntityId(null)}
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p>
+                  {timelineActive
+                    ? 'No relationships match the applied timeline and graph filters.'
+                    : 'No entities available in this case.'}
+                </p>
+              )}
+              </div>
+
+              <section className="network-analysis-section">
+                <div className="network-analysis-heading">
+                  <h3>Analytical Tools</h3>
+                  <p>Investigate patterns, connections and network behaviour.</p>
+                </div>
               {!relationshipType && !timelineActive ? (
                 <PathFinder
                   key={caseId}
@@ -403,51 +477,8 @@ export default function Network({ cases, initialCaseId }) {
                 </p>
               )}
 
-              {visibleGraph.nodes.length > 0 ? (
-                <div style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '20px',
-                  alignItems: 'flex-start'
-                }}>
-                  <div style={{
-                    flex: '1 1 500px',
-                    minWidth: 0
-                  }}>
-                    <NetworkGraph
-                      key={caseId}
-                      graph={visibleGraph}
-                      pathResult={pathResult}
-                      selectedAnomaly={selectedAnomaly}
-                      communityNodeIds={communityNodeIds}
-                      selectedEntityId={selectedEntityId}
-                      onNodeSelect={handleNodeSelect}
-                    />
-                  </div>
+              </section>
 
-                  {selectedEntityId && (
-                    <div style={{
-                      flex: '0 1 340px',
-                      maxWidth: '100%',
-                      maxHeight: '700px',
-                      overflowY: 'auto'
-                    }}>
-                      <EntityDetails
-                        key={`${caseId}-${selectedEntityId}`}
-                        caseId={caseId}
-                        entityId={selectedEntityId}
-                        onClose={() => setSelectedEntityId(null)}
-                      />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p>
-                  {timelineActive
-                    ? 'No relationships match the applied timeline and graph filters.'
-                    : 'No entities available in this case.'}
-                </p>
-              )}
             </>
           )}
         </>
